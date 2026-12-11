@@ -50,9 +50,13 @@
 形象不走参数化猫咪，走 KuroCat 的 **`sprite_2d` 打开式皮肤**通道，一个皮肤包 = 一张 JSON。
 
 - 包文件：[`skin-pack/wanzai.json`](skin-pack/wanzai.json)，`kind: kurocat_skin_package`、`characterKind: sprite_2d`、`shortCode: WZ2D-0001`
-- 图层：当前只有 `base`（1327×1408 裁切后压到 512×512 透明 PNG，内嵌为 dataUrl），后续补 `blink` / `happy` / `sleep` / `tail`
+- 图层（全部 512×512 同画布，像素级对齐）：`base` 身体 · `tail` 尾巴 · `leftPaw`/`rightPaw` 左右手 · `blink` 眨眼 · `happy` 大笑 · `sleep` 睡颜
+- 动起来的部分：尾巴按 `sin` 摆动；左右手以肩点为轴 `restDeg → tapDeg` 摆动（敲键盘时左右手分别落键），抓鼠标时还有独立的手；`blink`/`happy`/`sleep` 由引擎按 `blinkProgress`/`petEnergy`/`sleepAmount` 自动切换；整只还有呼吸、点头、被点击的挤压回弹
 - 安装方式：把 JSON 丢进 `%APPDATA%\kuro-cat-pet\dropin-packs\`，重启应用自动导入（`activateOnImport: true` 会同时把品种切成 `wanzai-2d`），导入后文件被改名为 `.json.imported`，不会重复覆盖
-- 素材生成：`scripts/make-wanzai-skin.ps1 -Source <透明底PNG>`，自动裁掉透明边距、补成正方形、按底边对齐缩放到 512，并输出 base64
+- 生成流水线（三步，都可重跑）：
+  1. `scripts/split-wanzai-layers.py` —— 从“手臂/尾巴与身体留缝”的拆件图里做连通域分割，分出 base/左右手/尾巴；自动把手往躯干方向平移到重叠几像素（原始留缝是分割需要，直接上屏会看着脱臼）；输出 `layers.json` 记录旋转轴心
+  2. `scripts/make-expressions.py` —— 把整脸表情变体按轮廓对齐到 base，只保留真正变化的像素做叠加层，避免整张盖上去
+  3. `scripts/build-wanzai-pack.py` —— 合并成 dataUrl 皮肤包
 
 参考素材来自官方三视图（正/侧/背），重绘后抠图成透明 PNG；这是同人二创，非官方素材。
 
