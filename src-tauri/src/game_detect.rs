@@ -78,8 +78,8 @@ pub fn should_suggest_admin_elevation(
 /// Known non-game apps (browsers, video players, office, chat, IDEs, streaming tools) that must
 /// NEVER trigger gaming headphones even when playing fullscreen video or running hardware acceleration.
 const EXCLUDED_EXES: &[&str] = &[
-    "kurocat.exe",
-    "kuro-cat-pet.exe",
+    "wanzai-pet.exe",
+    "wanzai.exe",
     "explorer.exe",
     "searchhost.exe",
     "shellexperiencehost.exe",
@@ -995,8 +995,8 @@ pub fn classify_linux_foreground(
     }
 
     const LINUX_EXCLUDED_MARKERS: &[&str] = &[
-        "kurocat",
-        "kuro-cat-pet",
+        "wanzai-pet",
+        "wanzai",
         "firefox",
         "chromium",
         "google-chrome",

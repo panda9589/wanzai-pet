@@ -1607,7 +1607,7 @@ pub fn import_skin_package(
     })
 }
 
-/// Scans `%APPDATA%\kuro-cat-pet\dropin-packs\*.json` on startup, atomically imports any pending
+/// Scans `%APPDATA%\wanzai-pet\dropin-packs\*.json` on startup, atomically imports any pending
 /// local skin packages via `import_skin_package`, optionally activates them on first import,
 /// and marks each file `.imported` so user preferences are never overridden on later launches.
 /// Returns `true` if `settings` was modified and should be persisted to disk.

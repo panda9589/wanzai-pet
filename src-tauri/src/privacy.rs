@@ -423,7 +423,7 @@ mod win_impl {
 
     /// Optional low-overhead diagnostic logger enabled ONLY when `--privacy-debug` or
     /// `KUROCAT_PRIVACY_DEBUG` is passed (#80). Writes sanitized metadata (never keystrokes!)
-    /// to `%APPDATA%\kuro-cat-pet\privacy.log`, auto-rotating at 256 KiB.
+    /// to `%APPDATA%\wanzai-pet\privacy.log`, auto-rotating at 256 KiB.
     fn write_privacy_debug_line(line: &str) {
         use std::io::Write;
         let path = crate::config::app_data_dir().join("privacy.log");

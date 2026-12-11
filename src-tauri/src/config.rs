@@ -773,29 +773,48 @@ impl Default for AppSettings {
     }
 }
 
+/// Move a pre-rename data folder (upstream used `kuro-cat-pet`) to the new
+/// `wanzai-pet` location exactly once, so existing settings, skins and the
+/// drop-in pack queue survive the rebrand.
+fn migrate_legacy_data_dir(legacy: &std::path::Path, target: &std::path::Path) {
+    if target.exists() || !legacy.exists() {
+        return;
+    }
+    if let Some(parent) = target.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let _ = fs::rename(legacy, target);
+}
+
 pub fn app_data_dir() -> PathBuf {
     #[cfg(windows)]
     {
         let base = std::env::var("APPDATA")
             .map(PathBuf::from)
             .unwrap_or_else(|_| PathBuf::from("."));
-        base.join("kuro-cat-pet")
+        let target = base.join("wanzai-pet");
+        migrate_legacy_data_dir(&base.join("kuro-cat-pet"), &target);
+        target
     }
     #[cfg(target_os = "macos")]
     {
         let home = std::env::var("HOME")
             .map(PathBuf::from)
             .unwrap_or_else(|_| PathBuf::from("."));
-        home.join("Library")
-            .join("Application Support")
-            .join("kuro-cat-pet")
+        let support = home.join("Library").join("Application Support");
+        let target = support.join("wanzai-pet");
+        migrate_legacy_data_dir(&support.join("kuro-cat-pet"), &target);
+        target
     }
     #[cfg(all(not(windows), not(target_os = "macos")))]
     {
         let home = std::env::var("HOME")
             .map(PathBuf::from)
             .unwrap_or_else(|_| PathBuf::from("."));
-        home.join(".config").join("kuro-cat-pet")
+        let config = home.join(".config");
+        let target = config.join("wanzai-pet");
+        migrate_legacy_data_dir(&config.join("kuro-cat-pet"), &target);
+        target
     }
 }
 
