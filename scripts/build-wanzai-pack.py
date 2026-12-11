@@ -7,9 +7,12 @@ a data URL.
 """
 
 import base64
+import io
 import json
 import sys
 from pathlib import Path
+
+from PIL import Image
 
 layers_dir = Path(sys.argv[1])
 out_json = Path(sys.argv[2])
@@ -24,7 +27,12 @@ PAW_OFFSET_X = {"leftPaw": 0.0, "rightPaw": 0.0}
 
 
 def data_url(path: Path) -> str:
-    return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+    """Inline a layer as lossless WebP: the importer accepts png or webp data
+    URLs, and WebP is roughly half the bytes for the same pixels."""
+    img = Image.open(path).convert("RGBA")
+    buf = io.BytesIO()
+    img.save(buf, "WEBP", lossless=True, quality=100, method=6)
+    return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
 layers = {}
