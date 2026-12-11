@@ -421,9 +421,12 @@ export class PlazaSprite2DRenderer {
       // for when the pointer pulls the body further than the bake assumes.
       const bakedAt = tf.boxSize * 0.0653;
       const track = clampNum(tf.mouseDxTotal * (1 - tf.bodyShiftRatio) + bakedAt, -6, 6);
-      const deg = -this.mousePress * 4 - flailDeg;
-      const dx = (track + extraReachX) * mb;
-      const dy = this.mousePress * tf.boxSize * 0.02 + flailY;
+      // The grip pose still has to answer the face-level interactions, or the
+      // left arm hangs dead while the right one flinches when he is booped or
+      // petted mid-click.
+      const deg = -this.mousePress * 4 - flailDeg - boopPawDeg + petSway * 0.6;
+      const dx = (track + extraReachX) * mb + petSway;
+      const dy = this.mousePress * tf.boxSize * 0.02 + flailY + boopPawY + petSwayY;
       shadowAt(-1, this.spec.layers.leftPaw, deg, dx, dy);
       this.drawLayer(ctx, 'leftPawMouse', tf.boxSize, deg, dx, dy);
     } else if (mb > 0.01) {
