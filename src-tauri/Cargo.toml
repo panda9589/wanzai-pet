@@ -1,16 +1,16 @@
 [package]
-name = "kuro-cat-pet"
-version = "5.2.3"
-description = "Cross-platform desktop cat typing & mouse companion for Windows and macOS"
+name = "wanzai-pet"
+version = "0.1.0"
+description = "WanZai - a fan-made desktop pet based on the Wanzai character"
 authors = ["Kevin Hao"]
 edition = "2021"
 
 [lib]
-name = "kuro_cat_pet_lib"
+name = "wanzai_pet_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [[bin]]
-name = "KuroCat"
+name = "WanZaiPet"
 path = "src/main.rs"
 
 [features]
