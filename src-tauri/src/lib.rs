@@ -10852,6 +10852,11 @@ pub fn run() {
     let mut initial_wardrobe = wardrobe::load_wardrobe_state();
     let dropin_updated_settings =
         wardrobe::ingest_dropin_packs(&mut initial_wardrobe, &mut initial_settings);
+    let bundled_skin_updated = wardrobe::import_bundled_skin(
+        &mut initial_wardrobe,
+        &mut initial_settings,
+        is_first_run,
+    );
     #[cfg(windows)]
     if win_needs_win7_ulw() {
         let is_win7_unsupported_breed = initial_settings.cat_breed == "naiwa"
@@ -10878,7 +10883,12 @@ pub fn run() {
             initial_settings.autostart = false;
         }
         save_settings(&initial_settings);
-    } else if dropin_updated_settings {
+    } else if dropin_updated_settings || bundled_skin_updated {
+        save_settings(&initial_settings);
+    }
+    if is_first_run && !initial_settings.autostart && bundled_skin_updated {
+        // first run where autostart could not be registered: the new breed still
+        // has to reach disk, or the next launch shows a stock cat
         save_settings(&initial_settings);
     }
     let settings_arc = Arc::new(Mutex::new(initial_settings.clone()));

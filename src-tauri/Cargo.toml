@@ -1,6 +1,6 @@
 [package]
 name = "wanzai-pet"
-version = "0.1.0"
+version = "0.2.0"
 description = "WanZai - a fan-made desktop pet based on the Wanzai character"
 authors = ["Kevin Hao"]
 edition = "2021"
