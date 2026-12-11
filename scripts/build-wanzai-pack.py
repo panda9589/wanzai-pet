@@ -21,7 +21,7 @@ pivots = meta.get("pivots", {})
 
 SCALE = 1.0  # the display scale is baked into the PNGs by split-wanzai-layers.py
 # restDeg / tapDeg tune how far each paw swings when a key is struck.
-PAW_DEG = {"leftPaw": (0, -16), "rightPaw": (0, 16)}
+PAW_DEG = {"leftPaw": (0, -22), "rightPaw": (0, 22)}
 # nudge each paw toward the torso so the intentional art gap closes up on screen
 PAW_OFFSET_X = {"leftPaw": 0.0, "rightPaw": 0.0}
 

@@ -54,7 +54,7 @@
         "pivotX": 0.2275,
         "pivotY": 0.5898,
         "restDeg": 0,
-        "tapDeg": -16
+        "tapDeg": -22
       },
       "rightPaw": {
         "assetId": "wanzai-rightPaw",
@@ -65,7 +65,7 @@
         "pivotX": 0.7489,
         "pivotY": 0.5898,
         "restDeg": 0,
-        "tapDeg": 16
+        "tapDeg": 22
       },
       "blink": {
         "assetId": "wanzai-blink",

@@ -297,7 +297,7 @@ export class PlazaSprite2DRenderer {
     ctx.rotate(tf.rot);
     ctx.scale(tf.sx, tf.sy);
 
-    this.drawLayer(ctx, 'tail', tf.boxSize, Math.sin(this.tailPhase) * 9);
+    this.drawLayer(ctx, 'tail', tf.boxSize, Math.sin(this.tailPhase) * (9 + state.petEnergy * 9 + state.squash * 4));
     this.drawLayer(ctx, 'base', tf.boxSize);
     this.drawLayer(
       ctx,
@@ -333,7 +333,7 @@ export class PlazaSprite2DRenderer {
     ctx.scale(tf.sx, tf.sy);
 
     const showKb = this.shouldShowKeyboard();
-    const strikeDrop = tf.boxSize * 0.042;
+    const strikeDrop = tf.boxSize * 0.055;
     const safeLeftKeyOx = clampNum(state.leftOffsetX, -tf.boxSize * 0.036, tf.boxSize * 0.036);
     const safeRightKeyOx = clampNum(state.rightOffsetX, -tf.boxSize * 0.036, tf.boxSize * 0.036);
     const mb = this.mouseBlend;
