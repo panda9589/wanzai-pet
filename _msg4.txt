@@ -1,8 +1,0 @@
-Polish the arm rig: longer reach, blended shoulder, contact shadows
-
-- stretch arms to 1.75 so the paws land on the keycaps instead of the deck edge
-- fade the shoulder across the cream chest boundary instead of cutting there,
-  which removes the straight seam against the belly
-- draw a soft contact shadow under each palm so the paws sit on the keys
-- soften the alpha ramp of the generated paw layers so no dashed fringe shows
-  when the 512px art is drawn at a 266px box

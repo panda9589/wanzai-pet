@@ -125,6 +125,26 @@ def feather(out: np.ndarray) -> np.ndarray:
     return out
 
 
+def taper(piece: np.ndarray, shoulder: float = 1.10, elbow: float = 0.92) -> np.ndarray:
+    """Slim the arm through the middle so it reads as a limb, not a sausage.
+
+    Rows are squeezed toward their own centre; the first rows (soon buried in the
+    soft shoulder) stay wide and the last rows are left alone so the paw keeps
+    its own shape.
+    """
+    h, w = piece.shape[:2]
+    src_x = np.tile(np.arange(w, dtype=np.float32), (h, 1))
+    src_y = np.tile(np.arange(h, dtype=np.float32)[:, None], (1, w))
+    t = np.clip(src_y / max(1.0, h - 1), 0.0, 1.0)
+    down = np.clip((t - 0.12) / 0.33, 0.0, 1.0)
+    up = np.clip((t - 0.45) / 0.40, 0.0, 1.0)
+    factor = np.where(t < 0.45, shoulder + (elbow - shoulder) * down,
+                      elbow + (1.0 - elbow) * up)
+    map_x = (src_x - w / 2.0) / factor + w / 2.0
+    return cv2.remap(piece.astype(np.float32), map_x, src_y, cv2.INTER_LINEAR,
+                     borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0)).astype(np.uint8)
+
+
 def build_arm(base: np.ndarray, arm: np.ndarray):
     a = arm[:, :, 3]
     x0, y0, x1, y1 = bbox_of(a)
@@ -140,7 +160,7 @@ def build_arm(base: np.ndarray, arm: np.ndarray):
     # sideways symmetrically, so the shoulder never drifts off the torso
     px = x0 - (new_w - w) // 2
     py = y0
-    piece = np.array(crop)
+    piece = taper(np.array(crop))
     canvas[py:py + new_h, px:px + new_w] = piece[:, :, :4]
 
     # ---- shoulder: soft extension above the cut edge -------------------------
