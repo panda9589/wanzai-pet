@@ -15,6 +15,8 @@ export type Sprite2DLayerKey =
   | 'blink'
   | 'happy'
   | 'sleep'
+  | 'pout'
+  | 'startled'
   | 'privacy'
   | 'tail'
   | 'eyes'

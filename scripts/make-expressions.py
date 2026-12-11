@@ -8,6 +8,7 @@ lands pixel-perfect on top of the base layer.
 Usage: python scripts/make-expressions.py <base.png> <outdir> <name>=<variant.png> ...
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -56,6 +57,14 @@ for name, path in pairs:
     # the transparent fringe below the feet turns into a black blob
     covered = np.array(aligned)[:, :, 3] > 10
     mask = (diff > 16) & (base_a > 200) & covered
+    # Variants painted from a fresh generation differ over the whole body (shading,
+    # contour). When FACE_CLAMP is set, keep only the head band so the overlay
+    # never repaints the torso.
+    clamp = float(os.environ.get("FACE_CLAMP", "0"))
+    if clamp > 0:
+        band = np.zeros_like(mask)
+        band[max(0, by0 - 6) : int(round(by0 + bh * clamp)), :] = True
+        mask &= band
     mask = ndimage.binary_dilation(mask, iterations=3)
     lab2, n2 = ndimage.label(mask)
     if n2:

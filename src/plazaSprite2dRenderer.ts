@@ -312,6 +312,12 @@ export class PlazaSprite2DRenderer {
       this.drawLayer(ctx, 'privacy', tf.boxSize);
     } else if (state.sleepAmount > 0.45 && this.images.has('sleep')) {
       this.drawLayer(ctx, 'sleep', tf.boxSize);
+    } else if (state.scruffAmount > 0.35 && this.images.has('startled')) {
+      // Picked up by the scruff: eyes wide, mouth open.
+      this.drawLayer(ctx, 'startled', tf.boxSize);
+    } else if (state.boopAmount > 0.45 && this.images.has('pout')) {
+      // Poked in the face: annoyed pout, brows down.
+      this.drawLayer(ctx, 'pout', tf.boxSize);
     } else if (state.petEnergy > 0.25 && this.images.has('happy')) {
       this.drawLayer(ctx, 'happy', tf.boxSize);
     } else if (state.blinkProgress > 0.45 && this.images.has('blink')) {

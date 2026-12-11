@@ -58,7 +58,7 @@ for key in ("tail", "leftPaw", "rightPaw"):
     layers[key] = entry
 
 # optional expression overlays, drawn on the same canvas so they line up
-for key in ("blink", "happy", "sleep", "privacy"):
+for key in ("blink", "happy", "sleep", "pout", "startled", "privacy"):
     png = layers_dir / f"{key}.png"
     if png.exists():
         layers[key] = {"assetId": f"wanzai-{key}", "dataUrl": data_url(png), "scale": SCALE, "x": 0, "y": 0}
