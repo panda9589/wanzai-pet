@@ -21,3 +21,7 @@ android/app/src/main/assets/web/
 *.keystore
 *.apk
 *.aab
+
+# generated skin pack intermediates
+skin-pack/*.base64.txt
+refs/

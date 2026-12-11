@@ -45,6 +45,19 @@
 
 ---
 
+## 1.5 顽崽皮肤包（sprite_2d）
+
+形象不走参数化猫咪，走 KuroCat 的 **`sprite_2d` 打开式皮肤**通道，一个皮肤包 = 一张 JSON。
+
+- 包文件：[`skin-pack/wanzai.json`](skin-pack/wanzai.json)，`kind: kurocat_skin_package`、`characterKind: sprite_2d`、`shortCode: WZ2D-0001`
+- 图层：当前只有 `base`（1327×1408 裁切后压到 512×512 透明 PNG，内嵌为 dataUrl），后续补 `blink` / `happy` / `sleep` / `tail`
+- 安装方式：把 JSON 丢进 `%APPDATA%\kuro-cat-pet\dropin-packs\`，重启应用自动导入（`activateOnImport: true` 会同时把品种切成 `wanzai-2d`），导入后文件被改名为 `.json.imported`，不会重复覆盖
+- 素材生成：`scripts/make-wanzai-skin.ps1 -Source <透明底PNG>`，自动裁掉透明边距、补成正方形、按底边对齐缩放到 512，并输出 base64
+
+参考素材来自官方三视图（正/侧/背），重绘后抠图成透明 PNG；这是同人二创，非官方素材。
+
+---
+
 ## 2. 角色设定（决定所有交互气质）
 
 - **出身**：中国传统瑞兽**螭吻**的第 N 代后裔，保留龙角基因，属水。
