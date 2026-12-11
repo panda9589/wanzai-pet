@@ -213,8 +213,34 @@ def repair_body(arr: np.ndarray, mask: np.ndarray, pupils) -> np.ndarray:
     m3 = (mask > 0)[:, :, None]
     out[:, :, :3] = np.where(m3, blurred, out[:, :, :3])
 
-    # whether the mask reaches into the brow (it should not now that the gaze
-    # layer is a fitted ellipse)
+    # The row fill above only knows two colours per row - the sclera on each side
+    # of the disc. Along the disc's top-right corner the hole actually borders
+    # orange fur, so the fill leaves a whitish crust that shows as a speckled
+    # scar the moment the pupil slides away. Repaint just the rim band from its
+    # real neighbours: inpaint reads orange where the fur is, white inside the
+    # eye, and the interior keeps the flat sclera the rows produced.
+    #
+    # Inpaint must not reach *inside* the eye, though: the disc's top edge sits
+    # right against the lid crease, and a fur-coloured patch painted there juts
+    # into the sclera as an orange notch. So the eye's own footprint - the hull
+    # of sclera plus disc - is held back from the repaint and stays sclera white.
+    eye_region = np.zeros(mask.shape, np.uint8)
+    eye_pts = np.argwhere(((bright | (mask > 0)) & (arr[:, :, 3] > 128))[PUPIL_REGION[1]:PUPIL_REGION[3],
+                                                                        PUPIL_REGION[0]:PUPIL_REGION[2]])
+    if len(eye_pts) > 8:
+        eye_pts = eye_pts + np.array([PUPIL_REGION[1], PUPIL_REGION[0]])
+        hull = cv2.convexHull(eye_pts.astype(np.int32).reshape(-1, 1, 2))
+        cv2.drawContours(eye_region, [hull], -1, 1, -1)
+        eye_region = cv2.erode(eye_region, np.ones((3, 3), np.uint8), iterations=1)
+
+    hole = (mask > 0).astype(np.uint8)
+    inner = cv2.erode(hole, np.ones((5, 5), np.uint8), iterations=1)
+    rim = cv2.dilate(hole, np.ones((5, 5), np.uint8), iterations=1) - inner
+    rim = (rim > 0) & (eye_region == 0)
+    if rim.any():
+        painted = cv2.inpaint(out[:, :, :3].astype(np.uint8), rim.astype(np.uint8), 3, cv2.INPAINT_TELEA)
+        out[:, :, :3] = np.where(rim[:, :, None], painted, out[:, :, :3])
+
     return np.clip(out, 0, 255).astype(np.uint8)
 
 

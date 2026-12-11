@@ -1,0 +1,11 @@
+Repaint the eye socket instead of smearing it
+
+Two scars showed up the moment the pupil slid: a white speckled line along the
+disc's top-right corner, where the row-wise fill guessed sclera but the hole
+actually bordered fur, and an orange notch poking into the sclera where the
+inpaint ran the other way.
+
+Repaint only the hole's rim, from its real neighbours, and hold the repaint out
+of the eye's own footprint (hull of sclera plus disc) so the white stays white.
+Gaze travel drops to 0.014/0.009 of the box so the pupil stays inside the
+sclera instead of riding over the lid crease.

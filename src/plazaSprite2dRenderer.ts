@@ -323,8 +323,10 @@ export class PlazaSprite2DRenderer {
     // under the brow, so letting it slide down tears a light gap open along that
     // edge. Upward travel just tucks it under the brow (ink on ink), so the
     // vertical term is one-sided and deliberately small.
-    const gazeX = Math.max(-1, Math.min(1, state.lookX)) * tf.boxSize * 0.02;
-    const gazeY = Math.min(0, Math.max(-1, Math.min(1, state.lookY))) * tf.boxSize * 0.011;
+    // Travel is also kept inside the sclera: past ~4px the pupil starts to ride
+    // over the lid crease and drags the repaired lid edge with it.
+    const gazeX = Math.max(-1, Math.min(1, state.lookX)) * tf.boxSize * 0.014;
+    const gazeY = Math.min(0, Math.max(-1, Math.min(1, state.lookY))) * tf.boxSize * 0.009;
     this.drawLayer(ctx, 'eyes', tf.boxSize, 0, gazeX, gazeY);
 
     if (state.privacyMode && this.images.has('privacy')) {

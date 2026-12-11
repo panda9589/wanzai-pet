@@ -38,7 +38,7 @@ comp.alpha_composite(eyes)
 tiles.append(on_white(comp).crop(CROP))
 titles.append("body + eyes")
 
-for dx, dy in ((9, 0), (0, -7)):
+for dx, dy in ((4, 0), (0, -2)):
     g = base.copy()
     shifted = Image.new("RGBA", eyes.size, (0, 0, 0, 0))
     shifted.alpha_composite(eyes, (dx, dy))
