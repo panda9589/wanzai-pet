@@ -25,9 +25,23 @@ export interface WanZaiQuipOptions {
   isMuted?: () => boolean;
 }
 
-type Trigger = 'streak' | 'comeback' | 'nightOwl' | 'breakNudge' | 'petTap' | 'privacyOn' | 'privacyOff';
+type Trigger = 'streak' | 'comeback' | 'nightOwl' | 'breakNudge' | 'petTap' | 'privacyOn' | 'privacyOff' | 'greeting';
 
 const LINES: Record<Trigger, { zh: string[]; en: string[] }> = {
+  greeting: {
+    zh: [
+      '我来了。桌面这么乱，先别管我。',
+      '顽崽到岗。今天也是非官方的那种。',
+      '开机了？我正好睡醒。',
+      '我在这儿，键盘借我一半。',
+    ],
+    en: [
+      'I am here. The desktop is a mess, deal with that later.',
+      'WanZai reporting for duty. Unofficial, as always.',
+      'You booted up? I just woke up.',
+      'I am here. Sharing the keyboard with you.',
+    ],
+  },
   streak: {
     zh: [
       '手速这么快，是在写 bug 还是删 bug？',
@@ -114,6 +128,7 @@ const LINES: Record<Trigger, { zh: string[]; en: string[] }> = {
 
 const GLOBAL_COOLDOWN_MS = 75_000;
 const TRIGGER_COOLDOWN_MS: Record<Trigger, number> = {
+  greeting: 4 * 60 * 60_000,
   streak: 6 * 60_000,
   comeback: 8 * 60_000,
   nightOwl: 3 * 60 * 60_000,
@@ -145,6 +160,13 @@ export class WanZaiQuips {
     this.sessionStartAt = Date.now();
     this.lastBreakNudgeAt = Date.now();
     this.housekeeping = window.setInterval(() => this.tick(), 20_000);
+  }
+
+  /** One line shortly after launch, so a fresh start is not silent. */
+  public greet(): void {
+    const now = Date.now();
+    if (!this.canSay('greeting', now)) return;
+    this.say('greeting', now, 6500);
   }
 
   /** Called for every real (non-repeat) physical key press. */

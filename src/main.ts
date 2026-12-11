@@ -2605,6 +2605,9 @@ const wanZaiQuips = new WanZaiQuips({
   isMuted: () => privacyActive,
 });
 
+// Say hello once the window has settled, so launch is not silent.
+window.setTimeout(() => wanZaiQuips.greet(), 6000);
+
 window.addEventListener('resize', () => {
   // Gate canvas resize & bubble layout while native headroom frame change is in-flight;
   // `.then()` / `.catch()` releases stage locks and resizes engines once CSS insets match (#232).
