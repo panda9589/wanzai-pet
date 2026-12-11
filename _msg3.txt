@@ -1,6 +1,0 @@
-Paws and face react to every interaction
-
-- boop: both paws jump up and splay for a beat
-- petting: the paws sway with the tail instead of hanging dead still
-- typing: the grumpy face comes out once the keys have been rattling a while
-- clicking the desk mouse: pleased squint while the paw holds it down

@@ -50,12 +50,33 @@ def keyboard(d: ImageDraw.ImageDraw):
 
 
 def frame(base, arms, degs, dys):
+    import math
+
     tile = Image.new("RGBA", (CANVAS_W, CANVAS_H), (250, 248, 243, 255))
     keyboard(ImageDraw.Draw(tile))
 
     body = Image.new("RGBA", (CANVAS_W, CANVAS_H), (0, 0, 0, 0))
     b = base.resize((int(round(BOX)), int(round(BOX))), Image.LANCZOS)
     body.alpha_composite(b, (int(round(CAT_CX - BOX / 2)), int(round(CY - BOX / 2))))
+
+    # contact shadows, same offsets the renderer uses
+    shadow = Image.new("RGBA", (CANVAS_W, CANVAS_H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shadow)
+    off_x = -0.0234 * BOX
+    off_y = 0.245 * BOX
+    r = BOX * 0.078
+    for i, (arm, piv, deg, dy) in enumerate(arms):
+        sign = -1 if i == 0 else 1
+        rad = math.radians(deg)
+        hx = sign * off_x
+        rx = hx * math.cos(rad) - off_y * math.sin(rad)
+        ry = hx * math.sin(rad) + off_y * math.cos(rad)
+        cx = CAT_CX + rx
+        cy = CY + dy + ry
+        sd.ellipse((cx - r, cy - r * 0.55, cx + r, cy + r * 0.55), fill=(58, 34, 12, 78))
+    from PIL import ImageFilter
+    shadow = shadow.filter(ImageFilter.GaussianBlur(4))
+    tile.alpha_composite(shadow)
 
     arms_img = Image.new("RGBA", (CANVAS_W, CANVAS_H), (0, 0, 0, 0))
     for arm, piv, deg, dy in arms:

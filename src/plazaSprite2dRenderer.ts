@@ -288,6 +288,25 @@ export class PlazaSprite2DRenderer {
 
   private lastTransform: ComputedSpriteTransform | null = null;
 
+  /**
+   * Soft blob under a paw so it reads as resting on the desk instead of pasted
+   * over it. `cx/cy` is the paw's contact point in the current (transformed)
+   * space; the gradient keeps it from looking like a stamped circle.
+   */
+  private pawShadow(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number): void {
+    if (r <= 0.5) return;
+    const g = ctx.createRadialGradient(cx, cy, r * 0.15, cx, cy, r);
+    g.addColorStop(0, 'rgba(58, 34, 12, 0.34)');
+    g.addColorStop(0.55, 'rgba(58, 34, 12, 0.16)');
+    g.addColorStop(1, 'rgba(58, 34, 12, 0)');
+    ctx.save();
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, r, r * 0.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   /** Layer 1 (behind keyboard): tail, base body, cursor-tracking eyes, expressions & overlay. */
   public renderBody(ctx: CanvasRenderingContext2D, state: PlazaSprite2DFrameState): void {
     if (!this.spec) return;
@@ -369,6 +388,31 @@ export class PlazaSprite2DRenderer {
     const petSwayY = Math.min(1, state.petEnergy) * Math.cos(this.tailPhase * 2.7) * tf.boxSize * 0.006;
 
     const lpRef = this.spec.layers.leftPaw;
+    // Contact shadow: where each paw's palm lands. The offsets are taken from the
+// paw art in the 512px layer (palm centre x 93.5 / mirrored, palm bottom y 421)
+// and rotated about the layer's own pivot, so the blob follows the arm.
+    const palmArtX = 93.5 / 512;
+    const palmArtY = 421 / 512;
+    const shadowR = tf.boxSize * 0.078 * (1 - flail * 0.55);
+    const shadowAt = (sign: number, ref: { pivotX?: number; pivotY?: number } | undefined, deg: number, dx: number, dy: number) => {
+      const pvx = ref?.pivotX ?? 0.5;
+      const pvy = ref?.pivotY ?? 0.5;
+      const rad = (deg * Math.PI) / 180;
+      // palm offset measured from the pivot, which is what the layer rotates
+      // about; the right arm's art is the mirrored copy, so its palm x flips too
+      const palmX = sign < 0 ? palmArtX : 1 - palmArtX;
+      const armX = (palmX - pvx) * tf.boxSize;
+      const armY = (palmArtY - pvy) * tf.boxSize;
+      const rx = armX * Math.cos(rad) - armY * Math.sin(rad);
+      const ry = armX * Math.sin(rad) + armY * Math.cos(rad);
+      this.pawShadow(
+        ctx,
+        dx + (pvx - 0.5) * tf.boxSize + rx,
+        dy + (pvy - 0.5) * tf.boxSize + ry,
+        shadowR,
+      );
+    };
+
     if (mb > 0.5 && this.images.has('leftPawMouse')) {
       // Baked grip pose. The art is pre-bent so the paw sits on the desk mouse
       // once the body has leaned in, which means the shoulder never rotates and
@@ -376,8 +420,11 @@ export class PlazaSprite2DRenderer {
       // for when the pointer pulls the body further than the bake assumes.
       const bakedAt = tf.boxSize * 0.0653;
       const track = clampNum(tf.mouseDxTotal * (1 - tf.bodyShiftRatio) + bakedAt, -6, 6);
-      this.drawLayer(ctx, 'leftPawMouse', tf.boxSize, -this.mousePress * 4 - flailDeg,
-        (track + extraReachX) * mb, this.mousePress * tf.boxSize * 0.02 + flailY);
+      const deg = -this.mousePress * 4 - flailDeg;
+      const dx = (track + extraReachX) * mb;
+      const dy = this.mousePress * tf.boxSize * 0.02 + flailY;
+      shadowAt(-1, this.spec.layers.leftPaw, deg, dx, dy);
+      this.drawLayer(ctx, 'leftPawMouse', tf.boxSize, deg, dx, dy);
     } else if (mb > 0.01) {
       // The paw reaches the desk mouse by sliding along the flank, not by
       // rotating: this arm pivots at the shoulder, so any real angle swings the
@@ -400,16 +447,19 @@ export class PlazaSprite2DRenderer {
       const dx = safeLeftKeyOx * (1 - mb) + pawReachX * mb + petSway;
       const dy = this.leftTap * strikeDrop * (1 - mb) + pawReachY * mb + flailY
         + boopPawY + petSwayY;
-      this.drawLayer(ctx, 'leftPaw', tf.boxSize, deg - flailDeg - boopPawDeg + petSway * 0.6, dx, dy);
+      const drawDeg = deg - flailDeg - boopPawDeg + petSway * 0.6;
+      shadowAt(-1, lpRef, drawDeg, dx, dy);
+      this.drawLayer(ctx, 'leftPaw', tf.boxSize, drawDeg, dx, dy);
     } else if (this.leftTap > 0.35 && this.images.has('leftPawDown')) {
       this.drawLayer(ctx, 'leftPawDown', tf.boxSize, 0, safeLeftKeyOx, this.leftTap * tf.boxSize * 0.02);
     } else {
       const restDeg = lpRef?.restDeg ?? 0;
       const tapDeg = lpRef?.tapDeg ?? -16;
       const deg = restDeg + (tapDeg - restDeg) * this.leftTap;
-      this.drawLayer(ctx, 'leftPaw', tf.boxSize, deg - flailDeg - boopPawDeg + petSway * 0.6,
-        safeLeftKeyOx + petSway,
-        this.leftTap * strikeDrop + flailY + boopPawY + petSwayY);
+      const drawDeg = deg - flailDeg - boopPawDeg + petSway * 0.6;
+      const dy = this.leftTap * strikeDrop + flailY + boopPawY + petSwayY;
+      shadowAt(-1, lpRef, drawDeg, safeLeftKeyOx + petSway, dy);
+      this.drawLayer(ctx, 'leftPaw', tf.boxSize, drawDeg, safeLeftKeyOx + petSway, dy);
     }
 
     const rpRef = this.spec.layers.rightPaw;
@@ -426,7 +476,9 @@ export class PlazaSprite2DRenderer {
       const dx = safeRightKeyOx * (1 - ta) + thinkDx - petSway;
       const dy = this.rightTap * strikeDrop * (1 - ta) + thinkDy + flailY
         + boopPawY + petSwayY;
-      this.drawLayer(ctx, 'rightPaw', tf.boxSize, deg + flailDeg + boopPawDeg - petSway * 0.6, dx, dy);
+      const drawDeg = deg + flailDeg + boopPawDeg - petSway * 0.6;
+      shadowAt(1, rpRef, drawDeg, dx, dy);
+      this.drawLayer(ctx, 'rightPaw', tf.boxSize, drawDeg, dx, dy);
     }
 
     ctx.restore();
@@ -442,3 +494,4 @@ export class PlazaSprite2DRenderer {
     };
   }
 }
+

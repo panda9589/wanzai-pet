@@ -25,7 +25,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 L = ROOT / "skin-pack" / "layers"
 
-K_DOWN = 1.62      # how much longer the arm gets (hand end keeps its shape)
+K_DOWN = 1.75      # how much longer the arm gets (hand end keeps its shape)
 WIDEN = 1.10       # slight thickening so the arm does not read as a noodle
 CAP_REACH = 16     # how far the shoulder grows past the cut edge
 PIVOT_INSET = 9    # pivot sits this far past the cut edge, i.e. inside the torso
@@ -158,7 +158,14 @@ def build_arm(base: np.ndarray, arm: np.ndarray):
     base_b = base[:, :, 2].astype(np.float32)
     cream = ((base_b > 160) & (base[:, :, 3] > 200)).astype(np.uint8)
     cream = cv2.dilate(cream, np.ones((5, 5), np.uint8), iterations=1)
-    fade *= (1.0 - cream) * base_a
+    fade *= base_a
+
+    # Where the arm crosses the pale chest, the cut edge used to stop dead and
+    # leave a straight seam against the cream. Ramp the shoulder's alpha out
+    # across the boundary instead, so the sleeve dissolves into the chest.
+    cream_f = cv2.GaussianBlur(cream.astype(np.float32), (0, 0), 2.4)
+    cream_f = np.clip((cream_f - 0.18) / 0.45, 0.0, 1.0)
+    fade *= 1.0 - cream_f
 
     top = canvas[py:py + 3, px:px + new_w]
     edge = top[top[:, :, 3] > 200]
