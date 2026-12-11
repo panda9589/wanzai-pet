@@ -1,0 +1,9 @@
+Pin the mouse lean for baked grip poses
+
+The engine defaulted any skin that ships a leftPawMouse layer to
+bodyShiftRatio 0.22, the ratio that suits a rig which slides its paw instead of
+leaning. Our grip pose is warped against a 0.72 lean, so at runtime the body
+only crept 14px toward the mouse and the arm ended ~40px short - the hand never
+actually landed on it, even though the offline preview said it did.
+
+Default the lean to 0.72 and let the skin pin it explicitly.

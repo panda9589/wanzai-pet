@@ -129,6 +129,12 @@
         "restDeg": 0,
         "tapDeg": 0
       }
+    },
+    "mouse": {
+      "bodyShiftRatio": 0.72,
+      "tiltDeg": 0,
+      "reachX": 0,
+      "reachY": 0
     }
   },
   "activateOnImport": true

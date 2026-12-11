@@ -119,7 +119,15 @@ pkg = {
         "earInnerColor": "#f3b9b5",
     },
     "accessories": {},
-    "sprite2d": {"showKuroKeyboard": True, "breathAmp": 0.035, "layers": layers},
+    "sprite2d": {
+        "showKuroKeyboard": True,
+        "breathAmp": 0.035,
+        "layers": layers,
+        # The baked grip pose assumes the body leans most of the way to the mouse
+        # (that is the geometry make-arm-poses.py warps against), so pin the ratio
+        # here instead of letting the engine pick its no-bake default.
+        "mouse": {"bodyShiftRatio": 0.72, "tiltDeg": 0, "reachX": 0, "reachY": 0},
+    },
     "activateOnImport": True,
 }
 

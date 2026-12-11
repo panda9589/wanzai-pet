@@ -194,12 +194,11 @@ export class PlazaSprite2DRenderer {
 
     const showKb = this.shouldShowKeyboard();
     const mouseCfg = this.spec?.mouse;
-    const hasCustomMouseLayer = this.images.has('leftPawMouse');
-    const bodyShiftRatio = clampNum(
-      mouseCfg?.bodyShiftRatio ?? (hasCustomMouseLayer ? 0.22 : 0.72),
-      0,
-      0.72,
-    );
+    // How much of the reach is taken by leaning the whole body vs. sliding the
+    // paw. Skins that bake a grip pose (leftPawMouse) draw their arm against the
+    // leaned-in body, so they need the same lean a bare sprite gets; defaulting
+    // them to a mostly-sliding pose leaves the hand short of the mouse.
+    const bodyShiftRatio = clampNum(mouseCfg?.bodyShiftRatio ?? 0.72, 0, 0.72);
 
     // Where the left paw actually hangs at rest (the art's hand centre, not the
     // graphic's bounding box) - the reach maths measures from here.
