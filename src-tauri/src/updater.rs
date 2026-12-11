@@ -478,13 +478,13 @@ fn strip_bullet_prefix(s: &str) -> Option<&str> {
 fn strip_wanzai_version_prefix(s: &str) -> &str {
     let trimmed = s.trim();
     let lower_prefix_ok = trimmed
-        .get(..7)
+        .get(..6)
         .map(|p| p.eq_ignore_ascii_case("wanzai"))
         .unwrap_or(false);
     if !lower_prefix_ok {
         return trimmed;
     }
-    let after_name = &trimmed[7..];
+    let after_name = &trimmed[6..];
     if !after_name.starts_with(char::is_whitespace) {
         return trimmed;
     }
@@ -2535,13 +2535,13 @@ mod tests {
             "assets": [
                 {
                     "name": "WanZai-9.9.9-x64-setup.exe",
-                    "browser_download_url": "https://panda9589.github.io/wanzai-pet/releases/v9.9.9/KuroCat-9.9.9-x64-setup.exe",
+                    "browser_download_url": "https://panda9589.github.io/wanzai-pet/releases/v9.9.9/WanZai-9.9.9-x64-setup.exe",
                     "size": 2250000,
                     "digest": "sha256:05c1be2c444f5303770f6d59e216bc0ed7b69321fc44368e4ec231405570f950"
                 },
                 {
                     "name": "WanZai-9.9.9-macos-universal.app.tar.gz",
-                    "browser_download_url": "https://panda9589.github.io/wanzai-pet/releases/v9.9.9/KuroCat-9.9.9-macos-universal.app.tar.gz",
+                    "browser_download_url": "https://panda9589.github.io/wanzai-pet/releases/v9.9.9/WanZai-9.9.9-macos-universal.app.tar.gz",
                     "size": 3100000,
                     "digest": "sha256:05c1be2c444f5303770f6d59e216bc0ed7b69321fc44368e4ec231405570f950"
                 }
@@ -2550,7 +2550,7 @@ mod tests {
         let rel: GhRelease = serde_json::from_str(sample).expect("parse mirror json");
         assert!(is_newer_version(&rel.tag_name, CURRENT_VERSION));
         let win_asset = select_asset(&rel.assets, "windows-nsis").expect("select win nsis");
-        assert!(win_asset.browser_download_url.starts_with("https://qianyi.one/"));
+        assert!(win_asset.browser_download_url.starts_with("https://panda9589.github.io/wanzai-pet/"));
         assert_eq!(
             extract_sha256(&win_asset.digest).as_deref(),
             Some("05c1be2c444f5303770f6d59e216bc0ed7b69321fc44368e4ec231405570f950")
@@ -2564,35 +2564,35 @@ mod tests {
         let assets = vec![
             GhAsset {
                 name: "WanZai-v5.1.7-kylin-v10-arm64.deb".to_string(),
-                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.7/KuroCat-v5.1.7-kylin-v10-arm64.deb".to_string(),
+                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.7/WanZai-v5.1.7-kylin-v10-arm64.deb".to_string(),
                 mirror_urls: Vec::new(),
                 size: Some(3200000),
                 digest: None,
             },
             GhAsset {
                 name: "WanZai-v5.1.7-kylin-v10-amd64.deb".to_string(),
-                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.7/KuroCat-v5.1.7-kylin-v10-amd64.deb".to_string(),
+                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.7/WanZai-v5.1.7-kylin-v10-amd64.deb".to_string(),
                 mirror_urls: Vec::new(),
                 size: Some(3200000),
                 digest: None,
             },
             GhAsset {
                 name: "WanZai-v5.1.7-linux-arm64.deb".to_string(),
-                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.7/KuroCat-v5.1.7-linux-arm64.deb".to_string(),
+                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.7/WanZai-v5.1.7-linux-arm64.deb".to_string(),
                 mirror_urls: Vec::new(),
                 size: Some(3500000),
                 digest: None,
             },
             GhAsset {
                 name: "WanZai-v5.1.7-linux-amd64.deb".to_string(),
-                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.7/KuroCat-v5.1.7-linux-amd64.deb".to_string(),
+                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.7/WanZai-v5.1.7-linux-amd64.deb".to_string(),
                 mirror_urls: Vec::new(),
                 size: Some(3500000),
                 digest: None,
             },
             GhAsset {
                 name: "WanZai-v5.1.7-uos20-kylin-loongarch64.deb".to_string(),
-                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.7/KuroCat-v5.1.7-uos20-kylin-loongarch64.deb".to_string(),
+                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.7/WanZai-v5.1.7-uos20-kylin-loongarch64.deb".to_string(),
                 mirror_urls: Vec::new(),
                 size: Some(3300000),
                 digest: None,
@@ -2625,14 +2625,14 @@ mod tests {
         let assets = vec![
             GhAsset {
                 name: "WanZai-v5.1.3-win7-x64-portable.zip".to_string(),
-                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.3/KuroCat-v5.1.3-win7-x64-portable.zip".to_string(),
+                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.3/WanZai-v5.1.3-win7-x64-portable.zip".to_string(),
                 mirror_urls: Vec::new(),
                 size: Some(187971195),
                 digest: None,
             },
             GhAsset {
                 name: "WanZai-v5.1.3-win7-x86-portable.zip".to_string(),
-                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.3/KuroCat-v5.1.3-win7-x86-portable.zip".to_string(),
+                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.3/WanZai-v5.1.3-win7-x86-portable.zip".to_string(),
                 mirror_urls: Vec::new(),
                 size: Some(170000000),
                 digest: None,
@@ -2897,11 +2897,11 @@ mod tests {
             "assets": [
                 {
                     "name": "WanZai-5.2.3-x64-setup.exe",
-                    "browser_download_url": "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                    "browser_download_url": "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/WanZai-5.2.3-x64-setup.exe",
                     "mirror_urls": [
                         "https://dl.example.cn/releases/v5.2.3/WanZai-5.2.3-x64-setup.exe",
                         "http://insecure.example.com/blocked.exe",
-                        "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe"
+                        "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/WanZai-5.2.3-x64-setup.exe"
                     ],
                     "size": 4400000
                 }
@@ -2912,10 +2912,9 @@ mod tests {
         assert_eq!(
             info.download_urls,
             vec![
-                "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/WanZai-5.2.3-x64-setup.exe",
                 "https://dl.example.cn/releases/v5.2.3/WanZai-5.2.3-x64-setup.exe",
-                "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://github.com/panda9589/wanzai-pet/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://github.com/panda9589/wanzai-pet/releases/download/v5.2.3/WanZai-5.2.3-x64-setup.exe",
             ]
         );
         assert_eq!(info.download_url.as_deref(), Some(info.download_urls[0].as_str()));
@@ -2929,10 +2928,10 @@ mod tests {
             "assets": [
                 {
                     "name": "WanZai-5.2.3-x64-setup.exe",
-                    "browser_download_url": "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                    "browser_download_url": "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/WanZai-5.2.3-x64-setup.exe",
                     "mirror_urls": [
-                        "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                        "https://github.com/panda9589/wanzai-pet/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe"
+                        "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/WanZai-5.2.3-x64-setup.exe",
+                        "https://github.com/panda9589/wanzai-pet/releases/download/v5.2.3/WanZai-5.2.3-x64-setup.exe"
                     ]
                 }
             ]
@@ -2942,9 +2941,8 @@ mod tests {
         assert_eq!(
             info.download_urls,
             vec![
-                "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://github.com/panda9589/wanzai-pet/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/WanZai-5.2.3-x64-setup.exe",
+                "https://github.com/panda9589/wanzai-pet/releases/download/v5.2.3/WanZai-5.2.3-x64-setup.exe",
             ]
         );
     }
@@ -2956,7 +2954,7 @@ mod tests {
             "assets": [
                 {
                     "name": "WanZai-v5.2.3-win7-x64-portable.zip",
-                    "browser_download_url": "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-v5.2.3-win7-x64-portable.zip"
+                    "browser_download_url": "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/WanZai-v5.2.3-win7-x64-portable.zip"
                 }
             ]
         }"#;
@@ -2965,8 +2963,8 @@ mod tests {
         assert_eq!(
             info.download_urls,
             vec![
-                "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-v5.2.3-win7-x64-portable.zip",
-                "https://github.com/panda9589/wanzai-pet/releases/download/v5.2.3/KuroCat-v5.2.3-win7-x64-portable.zip",
+                "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/WanZai-v5.2.3-win7-x64-portable.zip",
+                "https://github.com/panda9589/wanzai-pet/releases/download/v5.2.3/WanZai-v5.2.3-win7-x64-portable.zip",
             ]
         );
     }
@@ -2980,7 +2978,7 @@ mod tests {
                 "hasUpdate": true,
                 "releaseUrl": "https://panda9589.github.io/wanzai-pet/",
                 "assetName": "WanZai-5.2.3-x64-setup.exe",
-                "downloadUrl": "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "downloadUrl": "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/WanZai-5.2.3-x64-setup.exe",
                 "assetSha256": null,
                 "assetSize": null,
                 "installKind": "windows-nsis",
@@ -2992,14 +2990,12 @@ mod tests {
         assert_eq!(
             urls,
             vec![
-                "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://github.com/panda9589/wanzai-pet/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/WanZai-5.2.3-x64-setup.exe",
+                "https://github.com/panda9589/wanzai-pet/releases/download/v5.2.3/WanZai-5.2.3-x64-setup.exe",
             ]
         );
         assert_eq!(describe_mirror_label(&urls[0]), "官方主线路");
-        assert_eq!(describe_mirror_label(&urls[1]), "国内加速镜像 (CNB)");
-        assert_eq!(describe_mirror_label(&urls[2]), "GitHub 备用源");
+        assert_eq!(describe_mirror_label(&urls[1]), "GitHub 备用源");
     }
 
     #[test]

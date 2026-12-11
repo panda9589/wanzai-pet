@@ -18,6 +18,7 @@ import {
   type AgentCompanionEvent,
 } from './agentCompanion';
 import { applyPetInteraction, type PetInteractionEvent } from './petInteraction';
+import { WanZaiQuips } from './wanzaiQuips';
 import {
   DEFAULT_BUILTIN_CATS,
   isNonCatBreedId,
@@ -108,6 +109,7 @@ import {
   localizeBreedName,
   normalizeLanguageSetting,
   onLocaleLoaded,
+  getActiveLocale,
   setActiveLocale,
   setActiveLocaleAsync,
   t,
@@ -2586,6 +2588,21 @@ const agentCompanion = new AgentCompanionController({
     normalizeVolume(settings.soundVolume) > 0.001,
   isTypingBlocked: () => Boolean(fishingSnapshot.active || fishingController?.isActive() || treatModeActive || cafeModeActive),
   onLayoutChange: () => scheduleAgentBubbleLayout(),
+});
+
+const wanZaiQuips = new WanZaiQuips({
+  say: (text, ttlMs) => {
+    agentCompanion.handleEvent({
+      kind: 'bubble',
+      session: '頑崽',
+      source: '頑崽',
+      text,
+      ttlMs,
+      ts: Date.now(),
+    });
+  },
+  getLang: () => (getActiveLocale().toLowerCase().startsWith('zh') ? 'zh' : 'en'),
+  isMuted: () => privacyActive,
 });
 
 window.addEventListener('resize', () => {
@@ -5211,6 +5228,7 @@ async function bootstrap(): Promise<void> {
         ? engine3d.onCatTapAtClientPoint(clientX, clientY)
         : engine?.onCatTapAtClientPoint(clientX, clientY) ?? null;
     if (zone && !privacyActive) {
+      wanZaiQuips.notifyPetTap();
       syncPetInteractionToLive({ kind: 'tap', zone });
     }
   };
@@ -5268,6 +5286,7 @@ async function bootstrap(): Promise<void> {
           break;
         }
         agentCompanion.notifyRealUserInput();
+        if (!p.repeat) wanZaiQuips.notifyKey();
         if (treatModeActive && p.vk === 27) {
           cleanupTreatModeDesktop(true);
           break;
@@ -5449,6 +5468,7 @@ async function bootstrap(): Promise<void> {
     engine?.setPrivacyMode(privacyActive);
     engine3d?.setPrivacyMode(privacyActive);
     agentCompanion.setPrivacyMode(privacyActive);
+    wanZaiQuips.notifyPrivacyMode(privacyActive);
     syncSantaHatBubbleUI();
   });
 
