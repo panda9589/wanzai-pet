@@ -1695,17 +1695,14 @@ pub fn ingest_dropin_packs(
 }
 
 /// Installs the skin that ships inside the installer, so a fresh download opens
-/// as 顽崽 instead of a stock cat. Only runs when the skin is missing, and only
-/// takes over the default breed on a first run - someone who deliberately picked
-/// another cat must not have it swapped out from under them.
+/// as 顽崽 instead of a stock cat. Re-imports whenever the bundled pack changes,
+/// and only takes over the default breed on a first run - someone who
+/// deliberately picked another cat must not have it swapped out from under them.
 pub fn import_bundled_skin(
     state: &mut WardrobeState,
     settings: &mut config::AppSettings,
     take_over_default_breed: bool,
 ) -> bool {
-    if state.imported_skins.iter().any(|s| s.id == "wanzai-2d") {
-        return false;
-    }
     // The installer drops resources next to the executable on every platform we
     // ship, so this works for both an installed copy and `cargo build` output.
     let Some(exe_dir) = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.to_path_buf()))
@@ -1716,11 +1713,30 @@ pub fn import_bundled_skin(
     let Ok(raw) = fs::read_to_string(&path) else {
         return false;
     };
+
+    // Every art pass rewrites the pack, but the imported copy under
+    // wardrobe-skins is what actually gets drawn. Fingerprint the bundled file
+    // and re-import on the first launch after a change, otherwise a new build
+    // would keep showing the sprites from whichever version first ran.
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    std::hash::Hash::hash(&raw, &mut hasher);
+    let tag = format!("{:016x}", std::hash::Hasher::finish(&hasher));
+    let tag_path = wardrobe_skins_dir().join("wanzai-2d.sha");
+    let unchanged = state.imported_skins.iter().any(|s| s.id == "wanzai-2d")
+        && fs::read_to_string(&tag_path).ok().as_deref() == Some(tag.as_str());
+    if unchanged {
+        return false;
+    }
+
     let Ok(payload) = serde_json::from_str::<serde_json::Value>(&raw) else {
         return false;
     };
+    // drop the previous copy first, or the import would add a second entry with
+    // the same id and the wardrobe would show both
+    state.imported_skins.retain(|s| s.id != "wanzai-2d");
     match import_skin_package(state, payload) {
         Ok(imported) => {
+            let _ = fs::write(&tag_path, &tag);
             if take_over_default_breed {
                 settings.cat_breed = imported.skin.id.clone();
                 settings.render_mode = "2d".to_string();
