@@ -30,4 +30,7 @@ jobs:
           workspaces: src-tauri
       - name: Run unit tests
         working-directory: src-tauri
-        run: cargo test --lib
+        # The debug test binary needs the WebView2 entry points that the hosted
+        # runner's loader does not expose (STATUS_ENTRYPOINT_NOT_FOUND); the
+        # release profile links what it needs.
+        run: cargo test --release --lib
