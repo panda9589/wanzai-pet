@@ -9,19 +9,15 @@ pub const SUPPORTED_SKILL_API_VERSION: u32 = 1;
 const MAX_SKILL_PACK_BYTES: usize = 512 * 1024;
 const MAX_SKILL_STORAGE_BYTES: usize = 64 * 1024;
 
-/// Multi-source skill registry & package mirrors:
-/// 1. Official kurocat.org (Cloudflare edge cached)
-/// 2. Tencent Cloud CNB China mainland mirror (`skills-mirror` branch on `cnb.cool/kurocat/KuroCat`)
-/// 3. GitHub raw fallback (`qianyiai/KuroCat-Skills`)
+/// Skill registry & package mirrors. This fork publishes nothing yet, so every
+/// entry points at this project's own (currently empty) locations: the upstream
+/// CDN and adopt endpoint must never be called, or the fork would report usage
+/// to KuroCat's backend.
 const SKILL_MIRRORS: &[(&str, &str)] = &[
-    ("kurocat.org", "https://kurocat.org/skills-cdn"),
-    (
-        "cnb.cool",
-        "https://cnb.cool/kurocat/KuroCat/-/git/raw/skills-mirror/dist",
-    ),
+    ("wanzai-pet", "https://panda9589.github.io/wanzai-pet/skills-cdn"),
     (
         "github",
-        "https://raw.githubusercontent.com/qianyiai/KuroCat-Skills/main/dist",
+        "https://raw.githubusercontent.com/panda9589/wanzai-pet/main/dist",
     ),
 ];
 
@@ -346,7 +342,7 @@ fn validate_entry_compatibility(
 ) -> Result<(), String> {
     if entry.api_version > SUPPORTED_SKILL_API_VERSION {
         return Err(format!(
-            "该技能需要新版技能引擎（API v{}），请先更新 KuroCat 至 v{} 及以上版本",
+            "该技能需要新版技能引擎（API v{}），请先更新 WanZai 至 v{} 及以上版本",
             entry.api_version, entry.min_client_version
         ));
     }
@@ -354,7 +350,7 @@ fn validate_entry_compatibility(
         < crate::updater::parse_semver(&entry.min_client_version)
     {
         return Err(format!(
-            "该技能需要 KuroCat v{} 及以上版本（当前 v{}），请先检查更新",
+            "该技能需要 WanZai v{} 及以上版本（当前 v{}），请先检查更新",
             entry.min_client_version, current_client_ver
         ));
     }
@@ -542,7 +538,7 @@ pub fn install_skill_by_code(raw_code: &str) -> Result<SkillInstallResult, Strin
                 })
                 .to_string();
                 crate::updater::post_json_fire_and_forget(
-                    "https://kurocat.org/api/v1/adopts",
+                    "https://panda9589.github.io/wanzai-pet/api/v1/adopts",
                     &body,
                 );
             });
@@ -680,7 +676,7 @@ mod tests {
             version: "1.0.0".to_string(),
             api_version: 1,
             min_client_version: "5.2.3".to_string(),
-            author: "KuroCat".to_string(),
+            author: "WanZai".to_string(),
             license: "MIT".to_string(),
             official: true,
             platforms: vec![current_platform_name().to_string()],
@@ -689,7 +685,7 @@ mod tests {
             name: BTreeMap::new(),
             tagline: BTreeMap::new(),
             privacy_note: BTreeMap::new(),
-            source_url: "https://github.com/qianyiai/KuroCat-Skills".to_string(),
+            source_url: "https://github.com/panda9589/wanzai-pet".to_string(),
             pack_file: "packs/daily-typing-report@1.0.0.kcskill.json".to_string(),
             pack_sha256: "a".repeat(64),
             pack_bytes: 1024,
@@ -718,7 +714,7 @@ mod tests {
             version: "1.0.0".to_string(),
             api_version: 1,
             min_client_version: "5.2.3".to_string(),
-            author: "KuroCat".to_string(),
+            author: "WanZai".to_string(),
             license: "MIT".to_string(),
             official: true,
             platforms: vec![current_platform_name().to_string()],

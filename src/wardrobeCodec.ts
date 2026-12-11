@@ -62,7 +62,7 @@ function resolvePlazaAssetUrl(rawUrl: string | undefined, assetId: string | unde
     try {
       return new URL(plazaBaseUrl).origin;
     } catch {
-      return 'https://kurocat.org';
+      return 'https://panda9589.github.io/wanzai-pet';
     }
   })();
   const clean = (rawUrl || '').trim();
@@ -363,7 +363,7 @@ export function normalizeAdoptPackage(raw: unknown, plazaBaseUrl = DEFAULT_PLAZA
 
   return {
     schemaVersion: 1,
-    kind: 'kurocat_skin_package',
+    kind: 'wanzai_skin_package',
     characterKind,
     shortCode,
     id,
@@ -427,7 +427,7 @@ export async function decodeOfflineAdoptCode(raw: string): Promise<PlazaAdoptPac
   return null;
 }
 
-export const DEFAULT_PLAZA_BASE_URL = 'https://kurocat.org/skins';
+export const DEFAULT_PLAZA_BASE_URL = 'https://panda9589.github.io/wanzai-pet/skins';
 
 export function normalizePlazaBaseUrl(raw?: string | null): string {
   const clean = (raw || '').trim().replace(/\/+$/, '');
@@ -440,7 +440,7 @@ export function normalizePlazaBaseUrl(raw?: string | null): string {
 
 /**
  * Resolves ANY user-pasted adopt/export code:
- * 1) Offline self-contained code (`KCAT1-...`, `KCAT0-...`, or raw `.kurocat.json`)
+ * 1) Offline self-contained code (`KCAT1-...`, `KCAT0-...`, or raw `.wanzai.json`)
  * 2) 9-char short code (`KC-XXXXXX`) via local/cloud Plaza API (`GET /api/skins/code/:code`)
  * 3) Offline fallback for all 12 official Skin Plaza preset cats (`KC-WITCH1`, `KC-ORNG14`, etc.)
  */
@@ -497,7 +497,7 @@ async function openStudioUrl(url: string): Promise<void> {
 }
 
 /**
- * Hands off a local skin package from the KuroCat desktop client back to the Web Studio (`?edit=<id>`)
+ * Hands off a local skin package from the WanZai desktop client back to the Web Studio (`?edit=<id>`)
  * so clicking「修改」opens the exact cat (including 2D/3D custom cropped parts & accessories) ready to edit!
  */
 export async function openPackageInStudioWeb(
@@ -891,7 +891,7 @@ export async function resolveAccessoryCodeAsync(
     try {
       return new URL(base).origin;
     } catch {
-      return 'https://kurocat.org';
+      return 'https://panda9589.github.io/wanzai-pet';
     }
   })();
 

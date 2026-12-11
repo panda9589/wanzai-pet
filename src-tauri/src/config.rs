@@ -901,8 +901,8 @@ pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
     }
 
     let subkey = to_wide("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
-    let value_name = to_wide("KuroCat");
-    let legacy_value_name = to_wide("KuroCatPet");
+    let value_name = to_wide("WanZai");
+    let legacy_value_name = to_wide("WanZaiPet");
 
     unsafe {
         let mut hkey: HKEY = std::ptr::null_mut();
@@ -955,7 +955,7 @@ pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
 pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
     let home = std::env::var("HOME").map_err(|e| e.to_string())?;
     let agents_dir = PathBuf::from(home).join("Library").join("LaunchAgents");
-    let plist_path = agents_dir.join("com.kurocat.pet.plist");
+    let plist_path = agents_dir.join("com.wanzai.pet.plist");
 
     if enabled {
         fs::create_dir_all(&agents_dir).map_err(|e| e.to_string())?;
@@ -969,7 +969,7 @@ pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.kurocat.pet</string>
+    <string>com.wanzai.pet</string>
     <key>ProgramArguments</key>
     <array>
         <string>{}</string>
@@ -1001,7 +1001,7 @@ pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
             PathBuf::from(home).join(".config")
         });
     let autostart_dir = config_root.join("autostart");
-    let desktop_path = autostart_dir.join("kurocat.desktop");
+    let desktop_path = autostart_dir.join("wanzai.desktop");
 
     if enabled {
         fs::create_dir_all(&autostart_dir).map_err(|e| e.to_string())?;
@@ -1012,10 +1012,10 @@ pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
         let entry = format!(
             "[Desktop Entry]\n\
              Type=Application\n\
-             Name=KuroCat\n\
+             Name=WanZai\n\
              Comment=Minimalist desktop cat typing & mouse companion\n\
              Exec=\"{exe}\"\n\
-             Icon=KuroCat\n\
+             Icon=WanZai\n\
              Terminal=false\n\
              X-GNOME-Autostart-enabled=true\n",
             exe = exe.replace('"', "\\\"")
@@ -1045,13 +1045,13 @@ pub fn create_desktop_shortcut() -> Result<String, String> {
 
     let script = format!(
         "$desktop = [Environment]::GetFolderPath('Desktop'); \
-         $lnk = Join-Path $desktop 'KuroCat.lnk'; \
+         $lnk = Join-Path $desktop 'WanZai.lnk'; \
          $ws = New-Object -ComObject WScript.Shell; \
          $s = $ws.CreateShortcut($lnk); \
          $s.TargetPath = '{exe}'; \
          $s.WorkingDirectory = '{wd}'; \
          $s.IconLocation = '{exe},0'; \
-         $s.Description = 'KuroCat Desktop Companion'; \
+         $s.Description = 'WanZai Desktop Companion'; \
          $s.Save(); \
          Write-Output $lnk",
         exe = exe_str,
@@ -1500,7 +1500,7 @@ mod tests {
         assert_eq!(default_cat_tag_name_for_locale("ragdoll", "zh-TW"), "朵朵");
         assert_eq!(default_cat_tag_name_for_locale("dafeiyu", "en-US"), "");
         assert_eq!(normalize_name_tag_text("  小煤球  "), "小煤球");
-        assert_eq!(normalize_name_tag_text("  Kuro   Cat  "), "Kuro Cat");
+        assert_eq!(normalize_name_tag_text("  Kuro   Cat  "), "WanZai");
         assert_eq!(normalize_name_tag_text("一二三四五六七八九十"), "一二三四五六七八");
         assert_eq!(normalize_name_tag_material(" GOLD "), "gold");
         assert_eq!(normalize_name_tag_material("crimson"), "crimson");

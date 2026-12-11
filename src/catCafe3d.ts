@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { KuroCatEngine3D } from './catEngine3d';
+import type { WanZaiEngine3D } from './catEngine3d';
 import { TaperTube3D, approach, clamp, mix, smoothstep } from './keyboard3d';
 import { CatCafeAudio } from './catCafeAudio';
 import { createPresetLatteArtTexture, drawSignatureLatteArt } from './catCafeLatteArt';
@@ -17,7 +17,7 @@ import {
   type CafeRuntimeSnapshot,
 } from './catCafeTypes';
 
-interface KuroCat3DRigBridge {
+interface WanZai3DRigBridge {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   renderer: THREE.WebGLRenderer;
@@ -156,7 +156,7 @@ const SERVED_SLOT_POS: readonly THREE.Vector3[] = [
 ];
 
 /**
- * Self-lit warm cozy designer-toy toon shader matching KuroCatEngine3D's zero-light scene.
+ * Self-lit warm cozy designer-toy toon shader matching WanZaiEngine3D's zero-light scene.
  */
 function createCafeToonMaterial(
   baseHex: string,
@@ -309,7 +309,7 @@ function makeCounterSignTex(maxAnisotropy = 8): THREE.CanvasTexture {
   ctx.shadowBlur = 4;
   ctx.shadowOffsetY = 4;
   ctx.fillStyle = '#fffdf8';
-  ctx.fillText('KUROCAT CAFÉ', 514, 132);
+  ctx.fillText('WANZAI CAFÉ', 514, 132);
   ctx.restore();
 
   ctx.save();
@@ -517,7 +517,7 @@ function buildBodyHuggingPatch(
 }
 
 export class CatCafeController3D {
-  private readonly rig: KuroCat3DRigBridge;
+  private readonly rig: WanZai3DRigBridge;
   private readonly hudCtx: CanvasRenderingContext2D;
   public readonly audio = new CatCafeAudio();
 
@@ -635,10 +635,10 @@ export class CatCafeController3D {
   public isPrivacyActive: () => boolean = () => false;
 
   constructor(
-    private readonly engine3d: KuroCatEngine3D,
+    private readonly engine3d: WanZaiEngine3D,
     private readonly hudCanvas: HTMLCanvasElement,
   ) {
-    this.rig = engine3d as unknown as KuroCat3DRigBridge;
+    this.rig = engine3d as unknown as WanZai3DRigBridge;
     this.hudCtx = hudCanvas.getContext('2d')!;
     this.currentDrink = this.pickNextDrink();
     this.buildScene3D();
@@ -807,7 +807,7 @@ export class CatCafeController3D {
     topSlab.position.set(0, 0.442, 0.01);
     counterGroup.add(topSlab);
 
-    // Razor-sharp HiDPI KUROCAT CAFÉ wooden front signboard
+    // Razor-sharp HiDPI WANZAI CAFÉ wooden front signboard
     const signTex = this.track(makeCounterSignTex(maxAniso));
     const signBacking = new THREE.Mesh(this.track(new THREE.BoxGeometry(1.24, 0.27, 0.028)), woodDarkMat);
     signBacking.position.set(0, 0.215, 0.252);
@@ -2295,7 +2295,7 @@ export class CatCafeController3D {
     this.rig.catRoot.rotation.set(0, 0, 0);
     this.rig.catRoot.updateMatrixWorld(true);
 
-    // Deform body-hugging 3D barista apron & straps live with KuroCat's exact torso bend!
+    // Deform body-hugging 3D barista apron & straps live with WanZai's exact torso bend!
     for (const patch of this.apronPatches) {
       const posAttr = patch.geo.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < patch.restLocal.length; i++) {

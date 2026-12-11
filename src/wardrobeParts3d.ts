@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { KuroCatEngine3D } from './catEngine3d';
+import type { WanZaiEngine3D } from './catEngine3d';
 import { resolveCatContour, type CatEarShape, type CatSkinConfig } from './catSkins';
 import { ARM_ROOT_PUSH_GLSL } from './furShader3d';
 import { CAT_PART_2D_ORDER, CAT_PART_2D_SPECS, getPartExportUnitScale } from './wardrobeParts2d';
@@ -1138,7 +1138,7 @@ function buildCustomFurMaterial3D(
 }
 
 // =========================================================================
-// CustomParts3DStage — Attaches cleanly to ANY KuroCatEngine3D instance!
+// CustomParts3DStage — Attaches cleanly to ANY WanZaiEngine3D instance!
 // =========================================================================
 
 interface TextureSlotCache {
@@ -1147,7 +1147,7 @@ interface TextureSlotCache {
 }
 
 export class CustomParts3DStage {
-  private readonly engine: KuroCatEngine3D;
+  private readonly engine: WanZaiEngine3D;
   private readonly placeholderTex: THREE.DataTexture;
 
   // Original engine materials preserved for clean restoration
@@ -1182,7 +1182,7 @@ export class CustomParts3DStage {
   private lastSkin: CatSkinConfig | null = null;
   private disposed = false;
 
-  constructor(engine: KuroCatEngine3D) {
+  constructor(engine: WanZaiEngine3D) {
     this.engine = engine;
     this.placeholderTex = createPlaceholderTexture();
 

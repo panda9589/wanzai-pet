@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { KuroCatEngine } from './catEngine';
-import { KuroCatEngine3D } from './catEngine3d';
+import { WanZaiEngine } from './catEngine';
+import { WanZaiEngine3D } from './catEngine3d';
 import type { CatSkinConfig } from './catSkins';
 import {
   AccessoryStage3D,
@@ -82,7 +82,7 @@ const queue: ThumbJob[] = [];
 
 let offWrap3d: HTMLDivElement | null = null;
 let offCanvas3d: HTMLCanvasElement | null = null;
-let eng3d: KuroCatEngine3D | null = null;
+let eng3d: WanZaiEngine3D | null = null;
 let acc3d: AccessoryStage3D | null = null;
 let parts3d: CustomParts3DStage | null = null;
 let accScene: THREE.Scene | null = null;
@@ -91,7 +91,7 @@ let lastHeadset3d = false;
 
 let offWrap2d: HTMLDivElement | null = null;
 let offCanvas2d: HTMLCanvasElement | null = null;
-let eng2d: KuroCatEngine | null = null;
+let eng2d: WanZaiEngine | null = null;
 
 let processing = false;
 let disposeTimer: number | null = null;
@@ -215,7 +215,7 @@ let webgl3dFailed = false;
 
 function ensure3DEngine(): {
   canvas: HTMLCanvasElement;
-  engine: KuroCatEngine3D;
+  engine: WanZaiEngine3D;
   acc: AccessoryStage3D;
   parts: CustomParts3DStage;
 } | null {
@@ -231,7 +231,7 @@ function ensure3DEngine(): {
     document.body.appendChild(offWrap3d);
 
     try {
-      eng3d = new KuroCatEngine3D(offCanvas3d, { embedded: true });
+      eng3d = new WanZaiEngine3D(offCanvas3d, { embedded: true });
       eng3d.showKeyBubbles = false;
       acc3d = new AccessoryStage3D(eng3d);
       parts3d = new CustomParts3DStage(eng3d);
@@ -250,7 +250,7 @@ function ensure3DEngine(): {
   return { canvas: offCanvas3d, engine: eng3d, acc: acc3d, parts: parts3d };
 }
 
-function ensure2DEngine(): { canvas: HTMLCanvasElement; engine: KuroCatEngine } {
+function ensure2DEngine(): { canvas: HTMLCanvasElement; engine: WanZaiEngine } {
   if (!eng2d || !offCanvas2d) {
     offWrap2d = document.createElement('div');
     offWrap2d.setAttribute('aria-hidden', 'true');
@@ -261,7 +261,7 @@ function ensure2DEngine(): { canvas: HTMLCanvasElement; engine: KuroCatEngine } 
     offWrap2d.appendChild(offCanvas2d);
     document.body.appendChild(offWrap2d);
 
-    eng2d = new KuroCatEngine(offCanvas2d, { embedded: true });
+    eng2d = new WanZaiEngine(offCanvas2d, { embedded: true });
     eng2d.showKeyBubbles = false;
   }
   return { canvas: offCanvas2d, engine: eng2d };
@@ -321,7 +321,7 @@ function scheduleIdleDispose(): void {
   }, 450);
 }
 
-function renderAcc3DShot(canvas: HTMLCanvasElement, engine: KuroCatEngine3D, spec: Acc3DThumbSpec): string | null {
+function renderAcc3DShot(canvas: HTMLCanvasElement, engine: WanZaiEngine3D, spec: Acc3DThumbSpec): string | null {
   const raw = engine as unknown as { renderer?: THREE.WebGLRenderer };
   const renderer = raw.renderer;
   if (!renderer) return null;

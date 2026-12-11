@@ -7,7 +7,7 @@ import { cloneWardrobeData, type PlazaAdoptPackage } from './wardrobeTypes';
 export const PLAZA_SEED_PRESETS: readonly PlazaAdoptPackage[] = [
   {
     schemaVersion: 1,
-    kind: 'kurocat_skin_package',
+    kind: 'wanzai_skin_package',
     shortCode: 'KC-WITCH1',
     id: 'midnight-witch-kuro',
     title: '星夜小巫师黑猫',
@@ -38,7 +38,7 @@ export const PLAZA_SEED_PRESETS: readonly PlazaAdoptPackage[] = [
   },
   {
     schemaVersion: 1,
-    kind: 'kurocat_skin_package',
+    kind: 'wanzai_skin_package',
     shortCode: 'KC-RGD202',
     id: 'scholar-ragdoll-beret',
     title: '法式贝雷帽学霸布偶',
@@ -72,7 +72,7 @@ export const PLAZA_SEED_PRESETS: readonly PlazaAdoptPackage[] = [
   },
   {
     schemaVersion: 1,
-    kind: 'kurocat_skin_package',
+    kind: 'wanzai_skin_package',
     shortCode: 'KC-ANGL88',
     id: 'angel-hetero-white',
     title: '异瞳天使白猫',
@@ -107,7 +107,7 @@ export const PLAZA_SEED_PRESETS: readonly PlazaAdoptPackage[] = [
   },
   {
     schemaVersion: 1,
-    kind: 'kurocat_skin_package',
+    kind: 'wanzai_skin_package',
     shortCode: 'KC-SPROUT',
     id: 'sprout-cow-cat',
     title: '发芽奶牛小咪',
@@ -139,7 +139,7 @@ export const PLAZA_SEED_PRESETS: readonly PlazaAdoptPackage[] = [
   },
   {
     schemaVersion: 1,
-    kind: 'kurocat_skin_package',
+    kind: 'wanzai_skin_package',
     shortCode: 'KC-CYB277',
     id: 'cyber-gamer-kuro',
     title: '赛博电竞黑猫',
@@ -166,7 +166,7 @@ export const PLAZA_SEED_PRESETS: readonly PlazaAdoptPackage[] = [
   },
   {
     schemaVersion: 1,
-    kind: 'kurocat_skin_package',
+    kind: 'wanzai_skin_package',
     shortCode: 'KC-CHEF99',
     id: 'chef-siamese-coal',
     title: '大厨高帽挖煤暹罗',
@@ -200,7 +200,7 @@ export const PLAZA_SEED_PRESETS: readonly PlazaAdoptPackage[] = [
   },
   {
     schemaVersion: 1,
-    kind: 'kurocat_skin_package',
+    kind: 'wanzai_skin_package',
     shortCode: 'KC-SCARF7',
     id: 'calico-winter-scarf',
     title: '暖冬围巾小三花',
@@ -232,7 +232,7 @@ export const PLAZA_SEED_PRESETS: readonly PlazaAdoptPackage[] = [
   },
   {
     schemaVersion: 1,
-    kind: 'kurocat_skin_package',
+    kind: 'wanzai_skin_package',
     shortCode: 'KC-FISH66',
     id: 'tabby-fish-clip',
     title: '小鱼发卡狸花小虎',
@@ -264,7 +264,7 @@ export const PLAZA_SEED_PRESETS: readonly PlazaAdoptPackage[] = [
   },
   {
     schemaVersion: 1,
-    kind: 'kurocat_skin_package',
+    kind: 'wanzai_skin_package',
     shortCode: 'KC-SLV520',
     id: 'floppy-silver-beret',
     title: '垂耳贝雷帽银渐层',

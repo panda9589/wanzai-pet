@@ -46,7 +46,7 @@ let activePkg: SkillPackage | null = null;
 let resolvedLocale = 'zh-CN';
 let currentPetMeta = {
   breed: 'black',
-  name: 'KuroCat',
+  name: 'WanZai',
   renderMode: '3d',
   locale: 'zh-CN',
 };
@@ -191,7 +191,7 @@ async function refreshPetMeta(): Promise<void> {
     if (settings && typeof settings === 'object') {
       currentPetMeta = {
         breed: String(settings.catBreed || 'black'),
-        name: String(settings.catNameText || 'KuroCat'),
+        name: String(settings.catNameText || 'WanZai'),
         renderMode: String(settings.renderMode || '3d'),
         locale: resolvedLocale,
       };
@@ -274,7 +274,7 @@ async function handleBridgeCall(method: string, params: Record<string, unknown>)
     case 'image.savePng': {
       requirePerm('image.export');
       const dataUrl = typeof params.dataUrl === 'string' ? params.dataUrl : '';
-      const filename = typeof params.filename === 'string' ? params.filename : 'KuroCat-Report.png';
+      const filename = typeof params.filename === 'string' ? params.filename : 'WanZai-Report.png';
       const savedPath = await invoke<string>('skill_save_png', { dataUrl, filename });
       return { path: savedPath };
     }

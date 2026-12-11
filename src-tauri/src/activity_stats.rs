@@ -702,7 +702,7 @@ mod tests {
 
     #[test]
     fn disk_roundtrip_and_backup_recovery() {
-        let tmp_dir = std::env::temp_dir().join(format!("kurocat_act_test_{}", std::process::id()));
+        let tmp_dir = std::env::temp_dir().join(format!("wanzai_act_test_{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp_dir);
         let p = tmp_dir.join("activity_stats.json");
 

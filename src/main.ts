@@ -9,7 +9,7 @@ import {
   type KeyboardOrientation,
   type TailKeyMode,
 } from './tailKeyTypes';
-import type { KuroCatEngine, PeekEdge } from './catEngine';
+import type { WanZaiEngine, PeekEdge } from './catEngine';
 import { catAudio } from './audio';
 import {
   AgentCompanionController,
@@ -42,7 +42,7 @@ import {
   type KeyboardLayoutId,
   type KeySpec,
 } from './keyboardLayout';
-import type { CollarColorId, KuroCatEngine3D } from './catEngine3d';
+import type { CollarColorId, WanZaiEngine3D } from './catEngine3d';
 import {
   KNITTING_STORAGE_KEY,
   KNITTING_TARGET_SECONDS,
@@ -223,7 +223,7 @@ interface UpdateProgressEvent {
   info: UpdateInfo | null;
 }
 
-const DISMISSED_UPDATE_STORAGE_KEY = 'kurocat_dismissed_update_version';
+const DISMISSED_UPDATE_STORAGE_KEY = 'wanzai_dismissed_update_version';
 
 function loadDismissedVersion(): string | null {
   try {
@@ -248,8 +248,8 @@ let updateBusy = false;
 let dismissedVersion: string | null = loadDismissedVersion();
 let currentToastKind: 'update' | 'admin' | 'wayland' | 'transient' | null = null;
 let toastAutoHideTimer: number | null = null;
-const ADMIN_HINT_DISMISSED_KEY = 'kurocat_admin_game_hint_dismissed';
-const WAYLAND_HINT_DISMISSED_KEY = 'kurocat_wayland_input_hint_dismissed';
+const ADMIN_HINT_DISMISSED_KEY = 'wanzai_admin_game_hint_dismissed';
+const WAYLAND_HINT_DISMISSED_KEY = 'wanzai_wayland_input_hint_dismissed';
 const WAYLAND_INPUT_FIX_CMD = 'sudo usermod -aG input "$USER"';
 let adminHintShownThisSession = false;
 let sliderDragging = false;
@@ -421,8 +421,8 @@ const treatHudDotEl = document.getElementById('treat-hud-dot') as HTMLSpanElemen
 const treatHudTextEl = document.getElementById('treat-hud-text') as HTMLSpanElement | null;
 const treatHudBarFillEl = document.getElementById('treat-hud-bar-fill') as HTMLSpanElement | null;
 // Lazy-loaded 2D Canvas engine (NEVER imported or instantiated in default 3D mode -> saves JS parse/bytecode + 2D canvas surface!)
-let engine: KuroCatEngine | null = null;
-let loading2dPromise: Promise<KuroCatEngine | null> | null = null;
+let engine: WanZaiEngine | null = null;
+let loading2dPromise: Promise<WanZaiEngine | null> | null = null;
 let dispose2dTimer: number | null = null;
 const IDLE_2D_DISPOSE_MS = 12000;
 let currentPeekEdge: PeekEdge = 'none';
@@ -464,7 +464,7 @@ let appliedCatSkin: CatSkinConfig | null = null;
 
 // Wardrobe state (locally imported plaza skins, 2D/3D custom parts & 2D/3D accessories)
 let wardrobeState: WardrobeState = {
-  plazaBaseUrl: 'https://kurocat.org/skins',
+  plazaBaseUrl: 'https://panda9589.github.io/wanzai-pet/skins',
   activeAccessories: createEmptyLoadout(),
   activeAssetSkinId: null,
   importedSkins: [],
@@ -588,7 +588,7 @@ let knittingPersisted: KnittingPersistedState = loadKnittingPersisted();
 let lastKnittingSaveMs = 0;
 let progressHydrated = false;
 const knittingChannel: BroadcastChannel | null =
-  typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kurocat-knitting-v1') : null;
+  typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('wanzai-knitting-v1') : null;
 
 function persistKnittingState(force = false): void {
   const now = performance.now();
@@ -735,7 +735,7 @@ if (typeof window !== 'undefined') {
     }
   });
   if (import.meta.env.DEV) {
-    (window as unknown as Record<string, unknown>).__kurocatKnittingDev = {
+    (window as unknown as Record<string, unknown>).__wanzaiKnittingDev = {
       unlock: () => {
         const next: KnittingPersistedState = {
           ...knittingPersisted,
@@ -1118,7 +1118,7 @@ function ensureWardrobeAssetsLoaded(): void {
 
 function renderWardrobe2DPass(
   ctx: CanvasRenderingContext2D,
-  target: KuroCatEngine,
+  target: WanZaiEngine,
   opts: { inCatSpace: boolean; skipArms: boolean; skipOverlays: boolean },
 ): void {
   if (isNonCatBreedId(settings.catBreed) || isActiveOpenCharacter(settings.catBreed)) return;
@@ -1148,7 +1148,7 @@ function renderWardrobe2DPass(
   }
 }
 
-function attachEngine2DAfterRender(target: KuroCatEngine): void {
+function attachEngine2DAfterRender(target: WanZaiEngine): void {
   target.onRenderFishingCatOverlay = (ctx, fishingActive) => {
     renderWardrobe2DPass(ctx, target, {
       inCatSpace: true,
@@ -1219,7 +1219,7 @@ function normalizeTreatFlavor(raw: string | undefined): TreatFlavor {
   return 'chicken';
 }
 
-function getActiveTreatEngine(): KuroCatEngine | KuroCatEngine3D | null {
+function getActiveTreatEngine(): WanZaiEngine | WanZaiEngine3D | null {
   return active3d && engine3d ? engine3d : engine;
 }
 
@@ -1367,7 +1367,7 @@ const fishingCrownChoiceEl = document.getElementById('fishing-crown-choice') as 
 let fishingSnapshot: FishingSnapshot = loadFishingSnapshot();
 let fishingController: DesktopFishingLike | null = null;
 let fishingControllerKind: '3d' | '2d' | null = null;
-let fishingControllerEngine: KuroCatEngine3D | KuroCatEngine | null = null;
+let fishingControllerEngine: WanZaiEngine3D | WanZaiEngine | null = null;
 let fishingLoading3dPromise: Promise<DesktopFishingController | null> | null = null;
 let fishingLoading2dPromise: Promise<DesktopFishingController2D | null> | null = null;
 let fishingPersistTimer: number | null = null;
@@ -1572,7 +1572,7 @@ async function ensureFishingController3D(): Promise<DesktopFishingController | n
         return ctrl;
       })
       .catch((err) => {
-        console.error('[KuroCat-Fishing] failed to load 3D fishing module:', err);
+        console.error('[WanZai-Fishing] failed to load 3D fishing module:', err);
         return null;
       })
       .finally(() => {
@@ -1613,7 +1613,7 @@ async function ensureFishingController2D(): Promise<DesktopFishingController2D |
         return ctrl;
       })
       .catch((err) => {
-        console.error('[KuroCat-Fishing] failed to load 2D fishing module:', err);
+        console.error('[WanZai-Fishing] failed to load 2D fishing module:', err);
         return null;
       })
       .finally(() => {
@@ -1845,7 +1845,7 @@ function handleFishingMenuCommand(cmd: FishingMenuCommand): void {
 // ---- Desktop 3D Cat Café Mode (Fishing-Style Seamless 3D Diorama) ----
 const cafeHudCanvasEl = document.getElementById('cafe-hud-canvas') as HTMLCanvasElement | null;
 const cafeTopBarEl = document.getElementById('cafe-top-bar') as HTMLElement | null;
-const CAFE_ACTIVE_STORAGE_KEY = 'kurocat_cafe_active_v1';
+const CAFE_ACTIVE_STORAGE_KEY = 'wanzai_cafe_active_v1';
 try {
   localStorage.setItem(CAFE_ACTIVE_STORAGE_KEY, '0');
 } catch {
@@ -1854,7 +1854,7 @@ try {
 
 let cafeModeActive = false;
 let cafeController: DesktopCafeController | null = null;
-let cafeControllerEngine: KuroCatEngine3D | null = null;
+let cafeControllerEngine: WanZaiEngine3D | null = null;
 let cafeLoadingPromise: Promise<DesktopCafeController | null> | null = null;
 let cafePendingStart = false;
 
@@ -1943,7 +1943,7 @@ async function ensureCafeController(): Promise<DesktopCafeController | null> {
         return ctrl;
       })
       .catch((err) => {
-        console.error('[KuroCat-Cafe] failed to load desktop cafe module:', err);
+        console.error('[WanZai-Cafe] failed to load desktop cafe module:', err);
         return null;
       })
       .finally(() => {
@@ -2003,7 +2003,7 @@ async function startCafeDesktop(): Promise<void> {
 }
 
 // Lazy-loaded Three.js 3D engine (NEVER imported when user stays in 2D mode -> +0 MB overhead!)
-let engine3d: KuroCatEngine3D | null = null;
+let engine3d: WanZaiEngine3D | null = null;
 let loading3dPromise: Promise<void> | null = null;
 let dispose3dTimer: number | null = null;
 const IDLE_3D_DISPOSE_MS = 8000;
@@ -3020,13 +3020,13 @@ function schedule2dDisposeIf3D(): void {
   }, IDLE_2D_DISPOSE_MS);
 }
 
-function ensureEngine2D(): Promise<KuroCatEngine | null> {
+function ensureEngine2D(): Promise<WanZaiEngine | null> {
   if (engine) return Promise.resolve(engine);
   if (loading2dPromise) return loading2dPromise;
   loading2dPromise = import('./catEngine')
-    .then(({ KuroCatEngine }) => {
+    .then(({ WanZaiEngine }) => {
       if (engine) return engine;
-      const created = new KuroCatEngine(canvas);
+      const created = new WanZaiEngine(canvas);
       created.onDeepSleep = () => {
         pruneUnusedWardrobeAssets();
         void invoke('trim_idle_memory').catch(() => {});
@@ -3187,7 +3187,7 @@ function activateRenderEngine(): void {
       loadWardrobeAccModule(),
       import('./wardrobeParts3d'),
     ])
-      .then(([{ KuroCatEngine3D }, accMod, parts3dMod]) => {
+      .then(([{ WanZaiEngine3D }, accMod, parts3dMod]) => {
         if (canvas3dDirty) {
           replaceCanvas3d();
         }
@@ -3206,7 +3206,7 @@ function activateRenderEngine(): void {
           canvas3d.width = initW;
           canvas3d.height = initH;
         }
-        const created = new KuroCatEngine3D(canvas3d, { embedded: false, stageHost });
+        const created = new WanZaiEngine3D(canvas3d, { embedded: false, stageHost });
         if (created.isContextLost()) {
           created.dispose();
           replaceCanvas3d();
@@ -3267,7 +3267,7 @@ function activateRenderEngine(): void {
         }
       })
       .catch((err) => {
-        console.warn('[KuroCat-3D] unavailable, falling back to 2D mode:', err);
+        console.warn('[WanZai-3D] unavailable, falling back to 2D mode:', err);
         webgl3dUnavailable = true;
         cafePendingStart = false;
         active3d = false;
@@ -3298,7 +3298,7 @@ function formatHeaderCatName(cat: CatSkinConfig): string {
     cat.emoji && displayName.startsWith(cat.emoji)
       ? displayName.slice(cat.emoji.length).trimStart()
       : displayName;
-  return `${emoji} KuroCat ${bareName}`;
+  return `${emoji} WanZai ${bareName}`;
 }
 
 function renderBreedPills(): void {
@@ -4066,7 +4066,7 @@ async function createDesktopShortcut(): Promise<void> {
       hint.textContent = t('menu.created_hint');
       hint.classList.add('copied');
       setTimeout(() => {
-        hint.textContent = 'KuroCat';
+        hint.textContent = 'WanZai';
         hint.classList.remove('copied');
       }, 1800);
     }
@@ -4196,7 +4196,7 @@ function openUpdateChangelogUrl(): void {
   const url =
     latestUpdateInfo?.changelogUrl ||
     latestUpdateInfo?.releaseUrl ||
-    'https://github.com/qianyiai/KuroCat/releases/latest';
+    'https://github.com/panda9589/wanzai-pet/releases/latest';
   if (isTauriRuntime) {
     void invoke('open_release_page', { url });
   } else {
@@ -4657,7 +4657,7 @@ async function bootstrap(): Promise<void> {
       }
       if (q.get('fishing') === '1') {
         void startFishingDesktop().then(() => {
-          (window as unknown as Record<string, unknown>).__kurocatFishingDev = {
+          (window as unknown as Record<string, unknown>).__wanzaiFishingDev = {
             triggerBite: (id?: FishingCatchId) => {
               fishingController?.handleMenuCommand({ action: 'summon-test', catchId: id });
             },
@@ -5357,7 +5357,7 @@ async function bootstrap(): Promise<void> {
           p.button === 'left' &&
           hitTestClickableKey(lastPointerClientX, lastPointerClientY, altOverride) !== null
         ) {
-          // Clicking KuroCat's own desktop keyboard triggers pure visual/audio key animation
+          // Clicking WanZai's own desktop keyboard triggers pure visual/audio key animation
           // without hijacking the cat's left paw onto the desk mouse or double-playing mouse click SFX.
           suppressGlobalLeftMouseUp = true;
           break;

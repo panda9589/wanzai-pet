@@ -1267,7 +1267,7 @@ function createNaiwaFaceFromDev(
           '#include <aomap_fragment>\nreflectedLight.directSpecular *= 1.-.88*oralMask; reflectedLight.indirectSpecular *= 1.-.88*oralMask;',
         );
     };
-    material.customProgramCacheKey = () => 'kurocat-naiwa-5189-face-v3';
+    material.customProgramCacheKey = () => 'wanzai-naiwa-5189-face-v3';
     material.needsUpdate = true;
   }
 
@@ -2316,7 +2316,7 @@ function createStanceLegsFromDev(rig: GlbHumanoidRig, host: THREE.Object3D) {
 }
 
 // ---------------------------------------------------------------------------
-// Main Dev-Only Live Overlay for KuroCatEngine3D (synced to 5189 22:31 build)
+// Main Dev-Only Live Overlay for WanZaiEngine3D (synced to 5189 22:31 build)
 // ---------------------------------------------------------------------------
 export class NaiwaDeskGlbDevOverlay {
   public readonly group = new THREE.Group();
@@ -2349,8 +2349,8 @@ export class NaiwaDeskGlbDevOverlay {
   private visible = false;
   private stanceIdleTimer: number | null = null;
 
-  // Full-body standing calibration inside KuroCat's catRoot (scale 0.90):
-  // World scale = 1.38 * 0.90 = 1.242 (~5189 full mode's 1.16 scaled cleanly for KuroCat's 420x440 window!)
+  // Full-body standing calibration inside WanZai's catRoot (scale 0.90):
+  // World scale = 1.38 * 0.90 = 1.242 (~5189 full mode's 1.16 scaled cleanly for WanZai's 420x440 window!)
   // Feet stand at world Y = -0.54, head top at +2.04, desk calibrated to exact authored finger & palm contacts!
   private readonly hostScale = 1.38;
   private baseHostY = -0.60;
@@ -2817,7 +2817,7 @@ export class NaiwaDeskGlbDevOverlay {
         this.modelHost.updateMatrixWorld(true);
         this.accessoryFit = this.buildHeadAccessoryFit(rig);
 
-        // Warm sunny clay materials calibrated for KuroCat's NoToneMapping renderer (ZERO leg clipping!)
+        // Warm sunny clay materials calibrated for WanZai's NoToneMapping renderer (ZERO leg clipping!)
         const seen = new Set<THREE.Material>();
         rig.scene.traverse((o) => {
           const m = o as THREE.Mesh;
@@ -2895,7 +2895,7 @@ export class NaiwaDeskGlbDevOverlay {
         this.group.visible = this.visible;
         this.lightGroup.visible = this.visible;
         this.host.onLoaded?.();
-        (window as unknown as Record<string, unknown>).__kurocatNaiwa5189Ready = true;
+        (window as unknown as Record<string, unknown>).__wanzaiNaiwa5189Ready = true;
 
         // Only pre-build rarely-triggered 上掌下拳 stance controllers when Naiwa is actively shown
         if (this.visible) {
@@ -2909,13 +2909,13 @@ export class NaiwaDeskGlbDevOverlay {
       } catch (err) {
         this.loading = false;
         this.failed = true;
-        console.warn('[KuroCat Dev] Could not load 5189 Naiwa GLB:', err);
+        console.warn('[WanZai Dev] Could not load 5189 Naiwa GLB:', err);
       }
     })();
   }
 
   /**
-   * Exact 5189 `applyPoseLayout('full')` calibration in KuroCat world space:
+   * Exact 5189 `applyPoseLayout('full')` calibration in WanZai world space:
    * aligns keyboard & mouse directly to Naiwa's authored fingertip & palm contacts
    * at waist height so BOTH yellow legs & BOTH webbed frog feet stand 100% visible below!
    */
@@ -2978,7 +2978,7 @@ export class NaiwaDeskGlbDevOverlay {
     this.keyboardArm.restart();
   }
 
-  /** Called right after `desk.update(...)` inside `KuroCatEngine3D` every frame when Naiwa is active. */
+  /** Called right after `desk.update(...)` inside `WanZaiEngine3D` every frame when Naiwa is active. */
   public syncDeskTransform(deskHopY: number, peek: number): boolean {
     if (this.disposed || !this.visible || this.inFishingMode || !this.rig || !this.mouseArm || !this.keyboardArm) {
       return false;
@@ -3473,7 +3473,7 @@ export class NaiwaDeskGlbDevOverlay {
     const bob = this.bobSpring.step(0, dt);
     const pokeWobble = this.pokeSpring.step(0, dt);
 
-    // Smoothly frame & center Naiwa inside KuroCat's 420x440 transparent window during 大笑, 上掌下拳, and Edge-Peek!
+    // Smoothly frame & center Naiwa inside WanZai's 420x440 transparent window during 大笑, 上掌下拳, and Edge-Peek!
     const breath = Math.sin(this.breathPhase);
     const invRootScale = 1 / Math.max(0.25, state.rootScale || 0.9);
     const laughCenter = clamp(Math.max(this.laughAmt, this.laughHandTravel), 0, 1);

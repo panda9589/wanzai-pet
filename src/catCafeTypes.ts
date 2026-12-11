@@ -14,7 +14,7 @@ export type CafeDrinkId =
 
 export type CafeBrewPhase = 'grinding' | 'pouring' | 'frothing' | 'serving' | 'waiting' | 'sipping';
 
-export type CafeLatteArtStyle = 'paw' | 'kurocat' | 'heart' | 'tulip' | 'moon';
+export type CafeLatteArtStyle = 'paw' | 'wanzai' | 'heart' | 'tulip' | 'moon';
 
 export type CafeAmbientMode = 'off' | 'rain' | 'purr' | 'fire';
 
@@ -66,14 +66,14 @@ export const CAFE_DRINKS: readonly CafeDrinkSpec[] = [
     id: 'kuro_matcha',
     emoji: '🍵',
     zhName: '小黑猫抹茶',
-    enName: 'KuroCat Matcha',
+    enName: 'WanZai Matcha',
     zhNote: '宇治微苦抹茶回甘超治愈',
     enNote: 'Silky Uji matcha & oat milk',
     liquidHex: '#6da665',
     foamHex: '#f4fced',
     accentHex: '#84cc16',
     rarity: 'common',
-    latteArt: 'kurocat',
+    latteArt: 'wanzai',
     latteArtZh: '小黑猫',
   },
   {
@@ -223,7 +223,7 @@ export interface CafePersistedState {
   traySlots: Array<CafeDrinkId | null>;
 }
 
-export const CAFE_STORAGE_KEY = 'kurocat_desktop_cafe_v1';
+export const CAFE_STORAGE_KEY = 'wanzai_desktop_cafe_v1';
 
 export function createDefaultCafeState(): CafePersistedState {
   return {

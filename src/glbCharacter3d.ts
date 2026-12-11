@@ -3,7 +3,7 @@ import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 /**
- * Reusable Three.js GLB humanoid character framework for KuroCat.
+ * Reusable Three.js GLB humanoid character framework for WanZai.
  *
  * Provides:
  * - Async GLB loading with MeshoptDecoder (`EXT_meshopt_compression`) & safe cancellation
@@ -11,7 +11,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
  * - Automatic humanoid bone & secondary spring-chain discovery (VRM / Blender / Mixamo / MMD)
  * - Zero-allocation analytic 2-bone arm IK solver (coordinate-axis agnostic, elbow pole controlled)
  * - Multi-mesh morph-target expression driver with eyelid-clipping protection
- * - Scoped studio anime light rig (zero leakage into KuroCat's unlit scene when hidden)
+ * - Scoped studio anime light rig (zero leakage into WanZai's unlit scene when hidden)
  * - Thorough GPU resource disposal
  */
 
@@ -70,8 +70,8 @@ export interface GlbHumanoidRig {
   rightArm: ArmChainRig | null;
   /**
    * Viewer-relative arm chains for a +Z-facing character:
-   * - `viewerLeftArm` sits on -X (screen left -> KuroCat `leftPawWorld` & desk mouse)
-   * - `viewerRightArm` sits on +X (screen right -> KuroCat `rightPawWorld`)
+   * - `viewerLeftArm` sits on -X (screen left -> WanZai `leftPawWorld` & desk mouse)
+   * - `viewerRightArm` sits on +X (screen right -> WanZai `rightPawWorld`)
    */
   viewerLeftArm: ArmChainRig | null;
   viewerRightArm: ArmChainRig | null;
@@ -178,7 +178,7 @@ export async function loadGlbModel(
 
 /**
  * Tunes glTF MeshStandardMaterial instances for bright, clean anime rendering
- * inside KuroCat's SRGB / NoToneMapping renderer without custom shaders.
+ * inside WanZai's SRGB / NoToneMapping renderer without custom shaders.
  */
 export function tuneAnimeMaterials(root: THREE.Object3D, opts?: AnimeMaterialOptions): void {
   const baseFill = opts?.emissiveFill ?? 0.26;
@@ -226,7 +226,7 @@ export function tuneAnimeMaterials(root: THREE.Object3D, opts?: AnimeMaterialOpt
 
 /**
  * Creates a scoped 3-point studio anime light rig mounted inside a character's `root`.
- * Disabled (`visible = false`) whenever the character is inactive so KuroCat's scene stays untouched.
+ * Disabled (`visible = false`) whenever the character is inactive so WanZai's scene stays untouched.
  */
 export function createScopedAnimeLights(targetY = 1.15): ScopedAnimeLights {
   const group = new THREE.Group();

@@ -292,7 +292,7 @@ pub fn is_xinput_device_path(path: &str) -> bool {
 }
 
 /// Returns `true` for 3Dconnexion SpaceMouse / CAD 6-DOF controllers (which enumerate as
-/// HID Joystick / Multi-axis devices and must never wake KuroCat's 60 Hz gamepad loop while
+/// HID Joystick / Multi-axis devices and must never wake WanZai's 60 Hz gamepad loop while
 /// orbiting or panning in AutoCAD / 3D CAD apps):
 /// - Native 3Dconnexion vendor ID `0x256F`
 /// - Legacy Logitech-manufactured 3Dconnexion SpaceNavigator / SpacePilot / SpaceExplorer /
@@ -2356,7 +2356,7 @@ mod win_impl {
                 return;
             };
             let hid = load_hid_api();
-            let class_name: Vec<u16> = "KuroCatRawGamepadMsgWin\0".encode_utf16().collect();
+            let class_name: Vec<u16> = "WanZaiRawGamepadMsgWin\0".encode_utf16().collect();
             unsafe {
                 let hinstance = GetModuleHandleW(std::ptr::null());
                 let wc = WNDCLASSEXW {

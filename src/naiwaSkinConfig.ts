@@ -44,7 +44,7 @@ export const NAIWA_SKIN_CONFIG: CatSkinConfig = {
 };
 
 /**
- * Localized display names for Naiwa across all 9 shipped KuroCat locales.
+ * Localized display names for Naiwa across all 9 shipped WanZai locales.
  */
 export const NAIWA_LOCALE_NAMES: Record<string, string> = {
   'zh-CN': '奶蛙',

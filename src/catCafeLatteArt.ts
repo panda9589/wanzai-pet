@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { CafeDrinkSpec, CafeLatteArtStyle } from './catCafeTypes';
 
 /**
- * Renders one of the 5 signature KuroCat Café latte art patterns onto a square 2D canvas.
+ * Renders one of the 5 signature WanZai Café latte art patterns onto a square 2D canvas.
  * High-contrast, chunky strokes ensure crystal-clear readability both on the 3D mug foam
  * and inside the zoomed-in interactive top-down latte-art studio.
  */
@@ -103,8 +103,8 @@ export function drawSignatureLatteArt(
       drawShape('#6b3818', '#3c1d0b', 0.028);
     }
     ctx.restore();
-  } else if (style === 'kurocat') {
-    // 2) Adorable KuroCat Face Latte Art (plush creamy cat head silhouette + bright green eyes + whiskers!)
+  } else if (style === 'wanzai') {
+    // 2) Adorable WanZai Face Latte Art (plush creamy cat head silhouette + bright green eyes + whiskers!)
     const sc = 0.72 + 0.28 * p;
     ctx.save();
     ctx.scale(sc, sc);
@@ -123,13 +123,13 @@ export function drawSignatureLatteArt(
     ctx.closePath();
     drawShape('#251d1a', creamWhite, 0.045);
 
-    // Chubby round KuroCat face
+    // Chubby round WanZai face
     ctx.beginPath();
     ctx.ellipse(0, s * 0.08, s * 0.64, s * 0.54, 0, 0, Math.PI * 2);
     drawShape('#251d1a', creamWhite, 0.045);
 
     if (!guideOnly) {
-      // Iconic neon-lime KuroCat eyes + white glints!
+      // Iconic neon-lime WanZai eyes + white glints!
       for (const sx of [-1, 1]) {
         ctx.beginPath();
         ctx.ellipse(sx * s * 0.23, s * 0.03, s * 0.13, s * 0.15, 0, 0, Math.PI * 2);

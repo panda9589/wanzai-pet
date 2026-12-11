@@ -63,14 +63,14 @@ interface ComputedSpriteTransform {
 
 /**
  * Desktop Canvas 2D renderer for Skin Plaza `kind: "sprite_2d"` layered characters.
- * Integrates cleanly with KuroCat's real 2D mechanical keyboard, mouse, Edge-Peek,
+ * Integrates cleanly with WanZai's real 2D mechanical keyboard, mouse, Edge-Peek,
  * scruff drag, pet/boop/sleep/privacy modes, and strictly uses phase-accumulated timers.
  *
  * Mouse grip works in two automatic tiers:
  * 1. If the skin supplies an optional `leftPawMouse` pose layer, it switches smoothly to that
  *    layer while tracking live mouse displacement & clicks.
  * 2. Otherwise (all existing 12-slot skins), the engine automatically blends a natural body
- *    side-lean + leftPaw reach straight onto KuroCat's left-side desk mouse!
+ *    side-lean + leftPaw reach straight onto WanZai's left-side desk mouse!
  */
 export class PlazaSprite2DRenderer {
   private spec: Sprite2DSpec | null = null;
@@ -184,7 +184,7 @@ export class PlazaSprite2DRenderer {
     const sy = 1 + breath - typingSquash + scruffStretch - this.mousePress * 0.015;
     const sx = 1 - breath * 0.55 + typingSquash * 0.65 - scruffStretch * 0.55 + this.mousePress * 0.01;
 
-    // Fit cleanly right above KuroCat's 2D mechanical keyboard so the sprite rests naturally on the desk
+    // Fit cleanly right above WanZai's 2D mechanical keyboard so the sprite rests naturally on the desk
     // (bottom 80%..100% tucks neatly behind the 316..390 keyboard deck with zero floating gap or bottom bleed)
     const kbTop = state.kbCenterY - state.kbHeight * 0.5;
     const boxSize = Math.max(216, Math.min(268, state.catHeight * 1.18));

@@ -1003,7 +1003,7 @@ async function buildFullPackageForSkin(imp: WardrobeImportedSkin): Promise<Plaza
   }
   return {
     schemaVersion: 1,
-    kind: 'kurocat_skin_package',
+    kind: 'wanzai_skin_package',
     shortCode: imp.shortCode,
     id: imp.id,
     title: imp.name,
@@ -1057,7 +1057,7 @@ async function editAccessoryInWeb(item: WardrobeImportedAccessory): Promise<void
   const pkgDim = resolveAccessoryDim(item);
   const pkg: PlazaAdoptPackage = {
     schemaVersion: 1,
-    kind: 'kurocat_skin_package',
+    kind: 'wanzai_skin_package',
     shortCode: pkgDim === '2d' ? 'KC2D-CUSTOM' : 'KC3D-CUSTOM',
     id: activeCat.id,
     title: activeCat.name,

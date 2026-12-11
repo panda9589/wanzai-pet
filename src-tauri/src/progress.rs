@@ -14,8 +14,8 @@ use std::time::Duration;
 #[cfg(any(windows, test))]
 use std::time::UNIX_EPOCH;
 
-pub const FISHING_STORAGE_KEY: &str = "kurocat_fishing_v1";
-pub const KNITTING_STORAGE_KEY: &str = "kurocat_knitting_v1";
+pub const FISHING_STORAGE_KEY: &str = "wanzai_fishing_v1";
+pub const KNITTING_STORAGE_KEY: &str = "wanzai_knitting_v1";
 
 const KNITTING_TARGET_SECONDS: f64 = 5400.0;
 const KNITTING_MAX_TOTAL_SECONDS: f64 = KNITTING_TARGET_SECONDS * 99.0;
@@ -1056,8 +1056,8 @@ fn scan_raw_bytes_ordered(bytes: &[u8], marker_utf8: &[u8], marker_utf16: &[u8])
     positioned.into_iter().map(|(_, v)| v).collect()
 }
 
-/// Extracts all valid JSON objects stored under `marker` (e.g. `"kurocat_fishing_v1"` or
-/// `"kurocat_knitting_v1"`) from raw Chromium/WebView2 LevelDB `.ldb` or `.log` bytes.
+/// Extracts all valid JSON objects stored under `marker` (e.g. `"wanzai_fishing_v1"` or
+/// `"wanzai_knitting_v1"`) from raw Chromium/WebView2 LevelDB `.ldb` or `.log` bytes.
 ///
 /// Handles:
 /// - Snappy-compressed and uncompressed LevelDB `.ldb` SSTables (sorted oldest -> newest by seq)
@@ -1113,12 +1113,12 @@ fn collect_leveldb_dirs_for_profile_roots(roots: &[PathBuf]) -> Vec<PathBuf> {
 fn legacy_webview2_leveldb_dirs() -> Vec<PathBuf> {
     let mut roots = Vec::new();
     if let Some(local_app_data) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) {
-        roots.push(local_app_data.join("com.kurocat.pet").join("EBWebView"));
-        roots.push(local_app_data.join("com.kurocat.pet").join("EBWebView-Admin"));
-        roots.push(local_app_data.join("KuroCat").join("EBWebView-Win7"));
+        roots.push(local_app_data.join("com.wanzai.pet").join("EBWebView"));
+        roots.push(local_app_data.join("com.wanzai.pet").join("EBWebView-Admin"));
+        roots.push(local_app_data.join("WanZai").join("EBWebView-Win7"));
     }
     if let Some(roaming_app_data) = std::env::var_os("APPDATA").map(PathBuf::from) {
-        roots.push(roaming_app_data.join("com.kurocat.pet").join("EBWebView"));
+        roots.push(roaming_app_data.join("com.wanzai.pet").join("EBWebView"));
     }
     if let Ok(exe) = std::env::current_exe() {
         if let Some(exe_dir) = exe.parent() {
@@ -1346,7 +1346,7 @@ mod tests {
         static NEXT_DIR: AtomicUsize = AtomicUsize::new(0);
         let id = NEXT_DIR.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "kurocat_progress_test_{}_{}_{}",
+            "wanzai_progress_test_{}_{}_{}",
             label,
             std::process::id(),
             id
@@ -1538,19 +1538,19 @@ mod tests {
         // Leading random binary garbage including stray '{' bytes
         buf.extend_from_slice(&[0xFF, 0x00, 0x7B, 0xDE, 0xAD, 0xBE, 0xEF, 0x01]);
         // UTF-8 Chromium LocalStorage record (with stray 0x7B inside header gap!)
-        buf.extend_from_slice(b"_http://tauri.localhost\x00\x01kurocat_fishing_v1");
+        buf.extend_from_slice(b"_http://tauri.localhost\x00\x01wanzai_fishing_v1");
         buf.extend_from_slice(&[0xAA, 0x01]);
         buf.extend_from_slice(utf8_json.as_bytes());
         // Middle binary garbage
         buf.extend_from_slice(&[0x00, 0x01, 0x02, 0x7D, 0xFE, 0xCA, 0x11, 0x22]);
         // UTF-16LE key + UTF-16LE JSON payload
-        buf.extend_from_slice(&encode_utf16le("kurocat_fishing_v1"));
+        buf.extend_from_slice(&encode_utf16le("wanzai_fishing_v1"));
         buf.extend_from_slice(&[0x05, 0x00]);
         buf.extend_from_slice(&encode_utf16le(utf16_json));
         // UTF-8 key + UTF-16LE JSON payload (Chromium mixed encoding)
         let mixed_json = r#"{"caughtCount":30,"crownUnlocked":true,"dexCounts":{"crown":2}}"#;
         buf.extend_from_slice(&[0x99, 0x88]);
-        buf.extend_from_slice(b"kurocat_fishing_v1\x03\x00");
+        buf.extend_from_slice(b"wanzai_fishing_v1\x03\x00");
         buf.extend_from_slice(&encode_utf16le(mixed_json));
         buf.extend_from_slice(&[0xFF, 0xFF, 0x00]);
 
@@ -1606,11 +1606,11 @@ mod tests {
             out
         }
 
-        let mut key_old = b"_http://tauri.localhost\x00\x01kurocat_fishing_v1".to_vec();
+        let mut key_old = b"_http://tauri.localhost\x00\x01wanzai_fishing_v1".to_vec();
         key_old.extend_from_slice(&((10u64 << 8) | 1u64).to_le_bytes()); // seq=10, Put
         let val_old = b"\x01{\"caughtCount\":5,\"crownUnlocked\":false,\"dexCounts\":{\"crown\":0}}";
 
-        let mut key_new = b"_http://tauri.localhost\x00\x01kurocat_fishing_v1".to_vec();
+        let mut key_new = b"_http://tauri.localhost\x00\x01wanzai_fishing_v1".to_vec();
         key_new.extend_from_slice(&((25u64 << 8) | 1u64).to_le_bytes()); // seq=25, Put
         let val_new = b"\x01{\"caughtCount\":12,\"crownUnlocked\":true,\"wearCrown\":true,\"dexCounts\":{\"crown\":1}}";
 
@@ -1756,11 +1756,11 @@ mod tests {
         fs::create_dir_all(&admin_ldb).unwrap();
 
         // Standard profile has 3 catches, no crown.
-        let std_log = b"_http://tauri.localhost\x00\x01kurocat_fishing_v1\x01{\"caughtCount\":3,\"crownUnlocked\":false,\"wearCrown\":false,\"dexCounts\":{\"drumstick\":3,\"salmon\":0,\"lobster\":0,\"crown\":0}}";
+        let std_log = b"_http://tauri.localhost\x00\x01wanzai_fishing_v1\x01{\"caughtCount\":3,\"crownUnlocked\":false,\"wearCrown\":false,\"dexCounts\":{\"drumstick\":3,\"salmon\":0,\"lobster\":0,\"crown\":0}}";
         fs::write(std_ldb.join("000003.log"), std_log).unwrap();
 
         // Admin profile (nested EBWebView/Default/...) holds the trapped Golden Crown!
-        let admin_log = b"_http://tauri.localhost\x00\x01kurocat_fishing_v1\x01{\"caughtCount\":15,\"crownUnlocked\":true,\"wearCrown\":true,\"goldRodUnlocked\":true,\"useGoldRod\":true,\"treatBag\":{\"chicken\":5,\"salmon\":5,\"lobster\":5},\"dexCounts\":{\"drumstick\":8,\"salmon\":4,\"lobster\":2,\"crown\":1}}";
+        let admin_log = b"_http://tauri.localhost\x00\x01wanzai_fishing_v1\x01{\"caughtCount\":15,\"crownUnlocked\":true,\"wearCrown\":true,\"goldRodUnlocked\":true,\"useGoldRod\":true,\"treatBag\":{\"chicken\":5,\"salmon\":5,\"lobster\":5},\"dexCounts\":{\"drumstick\":8,\"salmon\":4,\"lobster\":2,\"crown\":1}}";
         fs::write(admin_ldb.join("000004.log"), admin_log).unwrap();
 
         let leveldb_dirs = collect_leveldb_dirs_for_profile_roots(&[std_root, admin_root]);

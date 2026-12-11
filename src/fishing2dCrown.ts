@@ -1,6 +1,6 @@
 /**
  * Shared pure-2D jeweled 1% Golden Crown artwork used by both:
- *  - KuroCatEngine (persistent 2D crown outside fishing on Cats & DaFeiYu)
+ *  - WanZaiEngine (persistent 2D crown outside fishing on Cats & DaFeiYu)
  *  - DesktopFishingController2D (in-fishing 2D crown wear & showcase)
  * Zero Three.js / WebGL dependencies.
  */

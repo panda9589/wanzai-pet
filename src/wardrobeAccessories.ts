@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import type { KuroCatEngine3D } from './catEngine3d';
-import type { KuroCatEngine } from './catEngine';
+import type { WanZaiEngine3D } from './catEngine3d';
+import type { WanZaiEngine } from './catEngine';
 import type { Character3DAccessoryFit, Character3DAdapter } from './customCharacterTypes';
 import {
   cloneWardrobeData,
@@ -235,7 +235,7 @@ export function getAccessoryMeta(id: string | null | undefined): AccessoryCatalo
   return ACCESSORY_CATALOG.find((x) => x.id === id) || null;
 }
 
-/** Exact same studio-lit shader used by KuroCat's official 3D headphones so hats look 100% native! */
+/** Exact same studio-lit shader used by WanZai's official 3D headphones so hats look 100% native! */
 function createStudioMat(
   hexColor: string,
   specStrength = 0.22,
@@ -651,7 +651,7 @@ function buildNeckMeshGroup(id: string, color: string, accent: string, cr: numbe
   return g;
 }
 
-/** Matches KuroCatEngine3D's native sculpted neon gaming headset for standalone 3D thumbnails. */
+/** Matches WanZaiEngine3D's native sculpted neon gaming headset for standalone 3D thumbnails. */
 function buildHeadsetMeshGroup(): THREE.Group {
   const g = new THREE.Group();
   const shellMat = createStudioMat('#2b3242', 0.34, 0.36, '#a0b8df');
@@ -906,10 +906,10 @@ interface Engine3DInternals {
 
 /**
  * Mounts real sculpted Three.js 3D hats, facewear, neckwear, and custom stickers
- * directly onto KuroCatEngine3D's `headMount` and `catRoot`!
+ * directly onto WanZaiEngine3D's `headMount` and `catRoot`!
  */
 export class AccessoryStage3D {
-  private readonly engine: KuroCatEngine3D;
+  private readonly engine: WanZaiEngine3D;
   private readonly headGroup = new THREE.Group();
   private readonly faceGroup = new THREE.Group();
   private readonly neckGroup = new THREE.Group();
@@ -933,7 +933,7 @@ export class AccessoryStage3D {
   private usingCustomAdapter = false;
   private activeFit: Character3DAccessoryFit | null = null;
 
-  constructor(engine: KuroCatEngine3D) {
+  constructor(engine: WanZaiEngine3D) {
     this.engine = engine;
     const raw = engine as unknown as Engine3DInternals;
     raw.headMount.add(this.headGroup);
@@ -1439,7 +1439,7 @@ export class AccessoryStage3D {
 
   /**
    * Advances animated headwear (halo / sprout) synchronously during scene.onBeforeRender.
-   * Zero background requestAnimationFrame loop — preserves KuroCat's 0-FPS idle sleep!
+   * Zero background requestAnimationFrame loop — preserves WanZai's 0-FPS idle sleep!
    */
   private stepAnim(): void {
     if (this.animatedNodes.length === 0) {
@@ -1598,7 +1598,7 @@ function drawHeadset2D(ctx: CanvasRenderingContext2D, t: number): void {
 
 export function drawAccessories2D(
   ctx: CanvasRenderingContext2D,
-  engine: KuroCatEngine,
+  engine: WanZaiEngine,
   loadout: AccessoryLoadout,
   timeSec: number,
   hasCustom2DParts = false,

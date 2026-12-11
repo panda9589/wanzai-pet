@@ -515,7 +515,7 @@ export function drawEngravedTextFitted(
 }
 
 /**
- * Generates a razor-sharp 512×288 Canvas texture for KuroCat's signature 小鱼干猫牌 (Little Fish Cat Tag).
+ * Generates a razor-sharp 512×288 Canvas texture for WanZai's signature 小鱼干猫牌 (Little Fish Cat Tag).
  */
 export function buildFishTagFaceCanvas(cfg: CatNameTagConfig): HTMLCanvasElement {
   const pal = NAME_TAG_MATERIALS[cfg.material];

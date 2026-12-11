@@ -1,4 +1,4 @@
-//! Lightweight, anti-cheat-safe automatic game detector for KuroCat gaming headphones.
+//! Lightweight, anti-cheat-safe automatic game detector for WanZai gaming headphones.
 //!
 //! - Read-only foreground window/executable metadata query ONLY (never injects DLLs, never opens
 //!   game memory, uses `PROCESS_QUERY_LIMITED_INFORMATION` on Windows).
@@ -22,7 +22,7 @@ pub fn is_game_active() -> bool {
 }
 
 /// Returns `true` when either a PC game OR a heavy DirectX/OpenGL CAD/3D viewport app
-/// (e.g. AutoCAD, Revit, SolidWorks, Blender) is active in the foreground so KuroCat
+/// (e.g. AutoCAD, Revit, SolidWorks, Blender) is active in the foreground so WanZai
 /// throttles mouse IPC to 20Hz and uses 30 FPS GPU/DWM-saving Eco Mode.
 pub fn is_heavy_gpu_app_active() -> bool {
     GAME_ACTIVE.load(Ordering::Relaxed) || GPU_ECO_ACTIVE.load(Ordering::Relaxed)
@@ -49,7 +49,7 @@ pub struct GameActivePayload {
 }
 
 /// Kernel anti-cheat titles where we recommend "Pause & Hide (Anti-Cheat Safe Mode)"
-/// rather than prompting the user to elevate KuroCat as Administrator.
+/// rather than prompting the user to elevate WanZai as Administrator.
 const KERNEL_ANTICHEAT_EXES: &[&str] = &[
     "valorant-win64-shipping.exe",
     "deltaforceclient-win64-shipping.exe",
@@ -422,7 +422,7 @@ pub fn classify_macos_foreground(bundle_id: &str, app_name: &str) -> Option<Stri
         || bid.contains("obsproject")
         || bid.contains("videolan.vlc")
         || bid.contains("iina")
-        || bid.contains("kurocat")
+        || bid.contains("wanzai")
     {
         return None;
     }
@@ -480,7 +480,7 @@ pub fn classify_macos_foreground(bundle_id: &str, app_name: &str) -> Option<Stri
 }
 
 /// Known digital art / sculpting / Live2D / drawing apps where a connected HID drawing tablet
-/// (including Wintab / non-Windows-Ink drivers) should automatically switch KuroCat to Tablet Mode.
+/// (including Wintab / non-Windows-Ink drivers) should automatically switch WanZai to Tablet Mode.
 const KNOWN_DRAWING_EXES: &[(&str, &str)] = &[
     ("photoshop.exe", "Photoshop"),
     ("clipstudiopaint.exe", "Clip Studio Paint"),
@@ -522,7 +522,7 @@ pub fn classify_windows_drawing_app(exe_path: &str) -> Option<&'static str> {
 }
 
 /// Heavy DirectX/OpenGL CAD, BIM, MCAD, CAE, CAM, EDA, 3D DCC, Slicer, and Game Engine viewport
-/// applications that benefit from KuroCat's automatic 30 FPS GPU/DWM-saving Eco Mode, passive
+/// applications that benefit from WanZai's automatic 30 FPS GPU/DWM-saving Eco Mode, passive
 /// Raw Input mouse, and UIA-skip without triggering gaming headphones.
 /// Note: 2D drawing apps (`photoshop.exe`, `illustrator.exe`, `clipstudiopaint.exe`, `sai.exe`,
 /// `sai2.exe`, `krita.exe`, `cubismeditor.exe`) are intentionally kept OUT of this list because
@@ -987,7 +987,7 @@ pub fn classify_linux_foreground(
         return None;
     }
 
-    // 1) Never classify drawing apps, CAD/3D tools, browsers, terminals, IDEs, chat, video, or KuroCat as PC games
+    // 1) Never classify drawing apps, CAD/3D tools, browsers, terminals, IDEs, chat, video, or WanZai as PC games
     if classify_linux_drawing_app(wm_class, exe_path, cmdline).is_some()
         || classify_linux_heavy_gpu_app(wm_class, exe_path, cmdline)
     {
@@ -1268,9 +1268,9 @@ struct CadPidRehookState {
 }
 
 /// Piggybacks on the existing 400ms foreground window watcher (zero extra threads or process
-/// scans) to move KuroCat's `WH_KEYBOARD_LL` back to the head of Windows' LIFO hook chain when
+/// scans) to move WanZai's `WH_KEYBOARD_LL` back to the head of Windows' LIFO hook chain when
 /// a heavy CAD/3D app (e.g. AutoCAD 2020 + slow ARX/LISP/command-line plugins) is launched *after*
-/// KuroCat and installs a swallowing keyboard hook ahead of ours (#185).
+/// WanZai and installs a swallowing keyboard hook ahead of ours (#185).
 ///
 /// Re-hooks up to 10 times per CAD PID:
 /// 1. First time the CAD PID enters the foreground (after `WH_KEYBOARD_LL` is ready).
@@ -2124,7 +2124,7 @@ mod mac_impl {
     }
 
     /// Non-blocking IOKit HID probe for connected pen/stylus digitizers (UsagePage `0x0D`) so
-    /// macOS drawing tablets auto-switch KuroCat into Tablet Mode in Photoshop/CSP/Krita/Blender.
+    /// macOS drawing tablets auto-switch WanZai into Tablet Mode in Photoshop/CSP/Krita/Blender.
     /// Wrapped in an explicit `autoreleasepool` so modern ObjC-backed HID elements never leak on
     /// this plain Rust worker thread (#161).
     pub fn has_hid_drawing_tablet() -> bool {
@@ -2693,7 +2693,7 @@ mod tests {
         // Non-CAD foreground never triggers re-hook
         assert!(!guard.evaluate(false, 50, 1001, 10, true, t0));
 
-        // 1) AutoCAD launches AFTER KuroCat (splash screen HWND=2001) -> immediate re-hook #1
+        // 1) AutoCAD launches AFTER WanZai (splash screen HWND=2001) -> immediate re-hook #1
         assert!(guard.evaluate(true, 4242, 2001, 10, true, t0));
         // Rapid poll on same HWND before 4s settle -> no churn
         assert!(!guard.evaluate(true, 4242, 2001, 10, true, t0 + Duration::from_secs(1)));

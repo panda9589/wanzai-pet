@@ -1,4 +1,4 @@
-import type { KuroCatEngine } from './catEngine';
+import type { WanZaiEngine } from './catEngine';
 import { resolveCustomSkin, type CatSkinConfig, type ResolvedSkin } from './catSkins';
 import type { CatDiagramNodeId, CatPart2DId, CustomCatParts2D } from './wardrobeTypes';
 
@@ -30,7 +30,7 @@ export interface CatPart2DSpec {
   bleedHint: string;
   exportW: number;
   exportH: number;
-  /** Logical KuroCat units mapped into export canvas at cropScale */
+  /** Logical WanZai units mapped into export canvas at cropScale */
   logicalW: number;
   logicalH: number;
   bleedScale: number;
@@ -129,7 +129,7 @@ export const CAT_PART_2D_SPECS: Record<CatPart2DId, CatPart2DSpec> = {
   },
 };
 
-// Mirror of KuroCatEngine's exact 2D BODY_SLICES (read-only engine parity)
+// Mirror of WanZaiEngine's exact 2D BODY_SLICES (read-only engine parity)
 const BODY_SLICES: readonly Array<{ t: number; hw: number }>[number][] = [
   { t: 0.12, hw: 49 },
   { t: 0.21, hw: 56 },
@@ -194,7 +194,7 @@ function traceClientEarPath(
 }
 
 /**
- * Traces the 1:1 exact KuroCat 2D client part contour centered at (cx, cy) scaled by `unitScale`.
+ * Traces the 1:1 exact WanZai 2D client part contour centered at (cx, cy) scaled by `unitScale`.
  * When `bleedScale > 1`, traces the expanded dashed bleed margin (for neck/head turning & flex).
  */
 export function tracePartContour(
@@ -1405,7 +1405,7 @@ function renderPlumpCustomArm2D(
  */
 export function drawCustomFishingArm2D(
   ctx: CanvasRenderingContext2D,
-  engine: KuroCatEngine,
+  engine: WanZaiEngine,
   parts: CustomCatParts2D,
   skin: CatSkinConfig,
   side: 'left' | 'right',
@@ -1449,12 +1449,12 @@ export function drawCustomFishingArm2D(
 }
 
 /**
- * Renders user-cropped 2D body-part textures directly onto the live animated KuroCatEngine canvas,
+ * Renders user-cropped 2D body-part textures directly onto the live animated WanZaiEngine canvas,
  * synchronized to the spine, head tilt, neck turn (`faceTurnX`), blinking, typing paws & wagging tail!
  */
 export function drawCustomParts2D(
   ctx: CanvasRenderingContext2D,
-  engine: KuroCatEngine,
+  engine: WanZaiEngine,
   parts: CustomCatParts2D,
   skin: CatSkinConfig,
   opts?: DrawCustomParts2DOptions,
@@ -2024,7 +2024,7 @@ export function drawCustomParts2D(
     ctx.restore();
   }
 
-  // 5) 100% Native KuroCat Dynamic Face & Full Micro-Expressions on top of Custom Head / Airplane Ears!
+  // 5) 100% Native WanZai Dynamic Face & Full Micro-Expressions on top of Custom Head / Airplane Ears!
   ctx.save();
   ctx.translate(hcx, hcy);
   ctx.rotate(headTilt);
@@ -2505,7 +2505,7 @@ export function drawCustomParts2D(
  */
 export function drawHeterochromiaEyeOverlay2D(
   ctx: CanvasRenderingContext2D,
-  engine: KuroCatEngine,
+  engine: WanZaiEngine,
   skin: CatSkinConfig,
   opts?: { inCatSpace?: boolean },
 ): void {

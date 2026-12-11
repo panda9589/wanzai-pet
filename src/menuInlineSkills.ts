@@ -58,7 +58,7 @@ export function notifyInlineSkillsCafeState(): void {
   renderSkillsList();
 }
 
-const SKILL_WORKFLOW_STORAGE_KEY = 'kurocat_skill_workflow_at';
+const SKILL_WORKFLOW_STORAGE_KEY = 'wanzai_skill_workflow_at';
 
 function loadSkillWorkflowAt(): number {
   try {
@@ -434,7 +434,7 @@ export async function installSkillCodeFromInput(rawCode?: string): Promise<void>
     setStatus(
       t('menu.skill_install_ok', {
         name: skillName,
-        source: res.mirrorUsed || 'kurocat.org',
+        source: res.mirrorUsed || 'wanzai-pet.github.io',
       }),
       'ok',
     );
@@ -485,7 +485,7 @@ export function initInlineSkills(nextHost: InlineSkillsHost): void {
   openPlazaBtn?.addEventListener('click', () => {
     markSkillWorkflowActive();
     if (!host?.isTauri()) {
-      window.open('https://kurocat.org/skills/', '_blank', 'noopener');
+      window.open('https://panda9589.github.io/wanzai-pet/skills/', '_blank', 'noopener');
       return;
     }
     void invoke('skills_open_plaza_url').catch(() => {});

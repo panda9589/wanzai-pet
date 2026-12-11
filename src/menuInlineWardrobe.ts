@@ -197,7 +197,7 @@ function ensureInlineCustomThumb(item: WardrobeImportedAccessory): void {
     });
 }
 
-const INLINE_ACC_COLLAPSED_KEY = 'kurocat_inline_acc_collapsed';
+const INLINE_ACC_COLLAPSED_KEY = 'wanzai_inline_acc_collapsed';
 let inlineAccCollapsed = (() => {
   try {
     return window.localStorage.getItem(INLINE_ACC_COLLAPSED_KEY) === '1';
@@ -215,7 +215,7 @@ function setInlineAccCollapsed(next: boolean): void {
   }
 }
 
-const INLINE_SKINS_COLLAPSED_KEY = 'kurocat_inline_skins_collapsed';
+const INLINE_SKINS_COLLAPSED_KEY = 'wanzai_inline_skins_collapsed';
 let inlineSkinsCollapsed = (() => {
   try {
     return window.localStorage.getItem(INLINE_SKINS_COLLAPSED_KEY) === '1';
@@ -459,7 +459,7 @@ function getSlotLabelAndMeta(slot: AccessoryTabSlot): { name: string; def?: Acce
   if (slot !== 'headset' && a.communitySlotMeta?.[slot]) {
     return { name: a.communitySlotMeta[slot]?.name || `${SLOT_LABELS[slot]}社区饰品`, isCustom: true };
   }
-  if (slot === 'headset') return { name: 'KuroCat 电竞耳机', isCustom: false };
+  if (slot === 'headset') return { name: 'WanZai 电竞耳机', isCustom: false };
   const id = slot === 'headTop' ? a.headTop : slot === 'face' ? a.face : a.neck;
   const def = id ? ACCESSORY_DEFAULTS[id] : undefined;
   return { name: def?.name || id || SLOT_LABELS[slot], def, isCustom: false };
@@ -724,7 +724,7 @@ async function editImportedSkinInStudio(imp: WardrobeImportedSkin): Promise<void
     }
     const pkg: PlazaAdoptPackage = {
       schemaVersion: 1,
-      kind: 'kurocat_skin_package',
+      kind: 'wanzai_skin_package',
       shortCode: imp.shortCode,
       id: imp.id,
       title: imp.name,

@@ -2,17 +2,17 @@ import * as THREE from 'three';
 import type { CatSkinConfig } from './catSkins';
 
 /**
- * Shared frame state passed from KuroCatEngine3D to pluggable 3D character adapters
+ * Shared frame state passed from WanZaiEngine3D to pluggable 3D character adapters
  * (Naiwa Frog, etc.).
  *
- * Coordinate System (KuroCatEngine3D):
+ * Coordinate System (WanZaiEngine3D):
  * - Scene origin: desk floor is y = 0.
  * - Character home position: homePos = (0.02, 0, -0.02), facing +Z.
  * - Standard cat silhouette inside catRoot (scale 0.90): y in [0, 1.98], head center y = 1.56.
  * - Keyboard sits in front around x in [-1.2, +1.0], y in [0.06, 0.24], z in [0.55, 1.45].
  * - Mouse sits on the right around x in [+1.05, +1.65], y in [0.08, 0.16], z in [0.80, 1.35].
  * - Camera looks at camAnchor = (0.06, 0.82, 0.36) from front-top (+Z, +Y).
- * - IMPORTANT: KuroCatEngine3D's scene has NO global Three.js lights (cats use self-lit ShaderMaterials).
+ * - IMPORTANT: WanZaiEngine3D's scene has NO global Three.js lights (cats use self-lit ShaderMaterials).
  *   Adapters using MeshStandardMaterial/MeshToonMaterial MUST either use self-lit ShaderMaterials
  *   or mount their own scoped lights inside `this.root` (only enabled when visible).
  */

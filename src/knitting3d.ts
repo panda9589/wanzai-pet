@@ -16,7 +16,7 @@ import type { RenderStyle3D } from './furShader3d';
 // Inspired by Blender/chibi designer-toy plush Santa hats:
 // - True volumetric white fleece (creamy sunlit top -> soft warm-cool shadow underside, never flat #fff!)
 // - Deep velvet crimson with brim-tuck ambient occlusion & soft cloth-fold shading via `along`
-// - Matches KuroCatEngine3D studio key light & supports `2d` flat cel mode cleanly
+// - Matches WanZaiEngine3D studio key light & supports `2d` flat cel mode cleanly
 // =============================================================================
 
 function createRedVelvetKnitMaterial(opts?: {
@@ -217,7 +217,7 @@ function createSatinPropMaterial(
 
 /**
  * Sculpted smooth pillowy fur cuff (designer vinyl-toy / Blender plush silhouette).
- * Tall, plump rounded cross-section (NO lumpy balls!) saddled smoothly to hug KuroCat's rounded skull.
+ * Tall, plump rounded cross-section (NO lumpy balls!) saddled smoothly to hug WanZai's rounded skull.
  */
 function buildPlushCuffGeometry(opts: {
   majorR: number;

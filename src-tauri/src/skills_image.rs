@@ -49,7 +49,7 @@ fn sanitize_png_filename(suggested: &str) -> String {
         .trim()
         .rsplit(['/', '\\'])
         .next()
-        .unwrap_or("KuroCat-Report.png");
+        .unwrap_or("WanZai-Report.png");
     let stem = base.strip_suffix(".png").or_else(|| base.strip_suffix(".PNG")).unwrap_or(base);
     let mut clean = String::with_capacity(stem.len().min(64));
     for ch in stem.chars() {
@@ -62,7 +62,7 @@ fn sanitize_png_filename(suggested: &str) -> String {
     }
     let clean = clean.trim_matches('.');
     if clean.is_empty() {
-        "KuroCat-Report.png".to_string()
+        "WanZai-Report.png".to_string()
     } else {
         format!("{clean}.png")
     }
@@ -229,7 +229,7 @@ pub fn save_png_data_url(data_url: &str, suggested_filename: &str) -> Result<Str
 pub fn copy_png_data_url(data_url: &str) -> Result<(), String> {
     let bytes = decode_png_data_url(data_url)?;
     let tmp_path = std::env::temp_dir().join(format!(
-        "kurocat-skill-clip-{}.png",
+        "wanzai-skill-clip-{}.png",
         std::process::id()
     ));
     fs::write(&tmp_path, &bytes).map_err(|e| format!("写入剪贴板临时图片失败: {e}"))?;
@@ -343,8 +343,8 @@ mod tests {
             "passwd.png"
         );
         assert_eq!(
-            sanitize_png_filename("KuroCat-Report-2026-12-09.png"),
-            "KuroCat-Report-2026-12-09.png"
+            sanitize_png_filename("WanZai-Report-2026-12-09.png"),
+            "WanZai-Report-2026-12-09.png"
         );
     }
 

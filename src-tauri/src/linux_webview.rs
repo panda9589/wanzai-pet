@@ -5,8 +5,8 @@
 //! Capturing a clean transparent frame via `WebView::snapshot` (upstream of the backing store)
 //! and painting it with `cairo::Operator::Source` eliminates trailing ghost frames.
 //!
-//! Based on community contribution by @wte-81 (`wte-81/kurocat`, commit 537c664), hardened with
-//! mapped-visibility gating, device-scale bounds checks, and `KUROCAT_LINUX_SNAPSHOT_CLEAR=0|1`.
+//! Based on community contribution by @wte-81 (`wte-81/wanzai`, commit 537c664), hardened with
+//! mapped-visibility gating, device-scale bounds checks, and `WANZAI_LINUX_SNAPSHOT_CLEAR=0|1`.
 
 #[cfg(target_os = "linux")]
 use gtk::cairo::{Context, ImageSurface, Operator};
@@ -27,8 +27,8 @@ use webkit2gtk::{
 };
 
 /// Decides whether the GTK draw-snapshot `Operator::Source` workaround should activate.
-/// - `KUROCAT_LINUX_SNAPSHOT_CLEAR=0|false|off` forces it off.
-/// - `KUROCAT_LINUX_SNAPSHOT_CLEAR=1|true|on` forces it on.
+/// - `WANZAI_LINUX_SNAPSHOT_CLEAR=0|false|off` forces it off.
+/// - `WANZAI_LINUX_SNAPSHOT_CLEAR=1|true|on` forces it on.
 /// - Otherwise enabled automatically on affected WebKitGTK versions `[2.46.0, 2.52.6)`.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub(crate) fn should_enable_snapshot_clear(
@@ -226,10 +226,10 @@ pub(super) fn configure_transparent_webview(window: &tauri::WebviewWindow) -> ta
             ffi::webkit_get_micro_version(),
         )
     };
-    let env_override = std::env::var("KUROCAT_LINUX_SNAPSHOT_CLEAR").ok();
+    let env_override = std::env::var("WANZAI_LINUX_SNAPSHOT_CLEAR").ok();
     let enabled = should_enable_snapshot_clear(version, env_override.as_deref());
     eprintln!(
-        "[kurocat] linux transparent snapshot-clear: webkit={:?} enabled={}",
+        "[wanzai] linux transparent snapshot-clear: webkit={:?} enabled={}",
         version, enabled
     );
     if !enabled {

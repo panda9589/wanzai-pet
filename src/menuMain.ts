@@ -175,9 +175,9 @@ type InteractSectionId =
   | 'companion'
   | 'startup';
 
-const BREED_COLLAPSED_STORAGE_KEY = 'kurocat_breed_collapsed';
-const BUILTIN_BREEDS_COLLAPSED_STORAGE_KEY = 'kurocat_builtin_breeds_collapsed';
-const INTERACT_COLLAPSED_STORAGE_KEY = 'kurocat_interact_collapsed_v4';
+const BREED_COLLAPSED_STORAGE_KEY = 'wanzai_breed_collapsed';
+const BUILTIN_BREEDS_COLLAPSED_STORAGE_KEY = 'wanzai_builtin_breeds_collapsed';
+const INTERACT_COLLAPSED_STORAGE_KEY = 'wanzai_interact_collapsed_v4';
 
 const DEFAULT_INTERACT_COLLAPSED: Record<InteractSectionId, boolean> = {
   style: false,
@@ -318,7 +318,7 @@ let volumeSliderDragging = false;
 let currentAppVersion = '5.2.0';
 let cachedUpdateInfo: UpdateInfo | null = null;
 let updateBusy = false;
-const LAST_MENU_TAB_STORAGE_KEY = 'kurocat_menu_last_tab';
+const LAST_MENU_TAB_STORAGE_KEY = 'wanzai_menu_last_tab';
 
 function loadLastMenuTab(): MenuTabId {
   try {
@@ -435,7 +435,7 @@ const swWearSantaHatEl = document.getElementById('sw-wear-santa-hat') as HTMLBut
 
 let knittingState: KnittingPersistedState = loadKnittingPersisted();
 const knittingChannel: BroadcastChannel | null =
-  typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kurocat-knitting-v1') : null;
+  typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('wanzai-knitting-v1') : null;
 
 function refreshKnittingStateFromStorage(): void {
   knittingState = mergeKnittingPersisted(knittingState, loadKnittingPersisted());
@@ -542,7 +542,7 @@ const tileFishingSubEl = document.getElementById('tile-fishing-sub') as HTMLSpan
 const tileModeTreatEl = document.getElementById('tile-mode-treat') as HTMLDivElement | null;
 const btnTileTreatEl = document.getElementById('btn-tile-treat') as HTMLButtonElement | null;
 const tileTreatSubEl = document.getElementById('tile-treat-sub') as HTMLSpanElement | null;
-const CAFE_ACTIVE_STORAGE_KEY = 'kurocat_cafe_active_v1';
+const CAFE_ACTIVE_STORAGE_KEY = 'wanzai_cafe_active_v1';
 let cafeActive = (() => {
   try {
     return localStorage.getItem(CAFE_ACTIVE_STORAGE_KEY) === '1';
@@ -671,7 +671,7 @@ function formatHeaderCatName(cat: CatSkinConfig): string {
     cat.emoji && displayName.startsWith(cat.emoji)
       ? displayName.slice(cat.emoji.length).trimStart()
       : displayName;
-  return `${emoji} KuroCat · ${bareName}`;
+  return `${emoji} WanZai · ${bareName}`;
 }
 
 function switchTab(nextTab: MenuTabId, persist = true): void {
@@ -2505,7 +2505,7 @@ async function bootstrap(): Promise<void> {
           const url =
             cachedUpdateInfo?.changelogUrl ||
             cachedUpdateInfo?.releaseUrl ||
-            'https://github.com/qianyiai/KuroCat/releases/latest';
+            'https://github.com/panda9589/wanzai-pet/releases/latest';
           void invoke('open_release_page', { url });
           closeMenu();
           break;

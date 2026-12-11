@@ -1,5 +1,5 @@
-import type { KuroCatEngine } from './catEngine';
-import type { CollarColorId, KuroCatEngine3D } from './catEngine3d';
+import type { WanZaiEngine } from './catEngine';
+import type { CollarColorId, WanZaiEngine3D } from './catEngine3d';
 import { buildNameTagConfigForCat, type CatNameTagMap } from './catNameTag';
 import type { DesktopFishingController } from './fishingDesktop';
 import type { DesktopFishingController2D } from './fishingDesktop2d';
@@ -97,9 +97,9 @@ const btnSantaHatBubbleCloseEl = document.getElementById(
   'btn-santa-hat-bubble-close',
 ) as HTMLButtonElement | null;
 
-let engine: KuroCatEngine | null = null;
-let loading2dPromise: Promise<KuroCatEngine | null> | null = null;
-let engine3d: KuroCatEngine3D | null = null;
+let engine: WanZaiEngine | null = null;
+let loading2dPromise: Promise<WanZaiEngine | null> | null = null;
+let engine3d: WanZaiEngine3D | null = null;
 let loading3dPromise: Promise<void> | null = null;
 let webgl3dUnavailable = false;
 let active3d = false;
@@ -159,7 +159,7 @@ let currentSkin = BUILTIN_WEB_CATS[0];
 let fishingSnapshot: FishingSnapshot = loadFishingSnapshot();
 let fishingController: DesktopFishingLike | null = null;
 let fishingControllerKind: '3d' | '2d' | null = null;
-let fishingControllerEngine: KuroCatEngine3D | KuroCatEngine | null = null;
+let fishingControllerEngine: WanZaiEngine3D | WanZaiEngine | null = null;
 let fishingLoading3dPromise: Promise<DesktopFishingController | null> | null = null;
 let fishingLoading2dPromise: Promise<DesktopFishingController2D | null> | null = null;
 let fishingPendingStart = false;
@@ -194,7 +194,7 @@ function wants3DNow(): boolean {
   return currentRenderMode !== '2d';
 }
 
-function getActiveEngine(): KuroCatEngine | KuroCatEngine3D | null {
+function getActiveEngine(): WanZaiEngine | WanZaiEngine3D | null {
   return active3d && engine3d ? engine3d : engine;
 }
 
@@ -697,7 +697,7 @@ async function ensureFishingController3D(): Promise<DesktopFishingController | n
         return ctrl;
       })
       .catch((err) => {
-        console.error('[KuroCat-Android] failed to load 3D fishing module:', err);
+        console.error('[WanZai-Android] failed to load 3D fishing module:', err);
         return null;
       })
       .finally(() => {
@@ -738,7 +738,7 @@ async function ensureFishingController2D(): Promise<DesktopFishingController2D |
         return ctrl;
       })
       .catch((err) => {
-        console.error('[KuroCat-Android] failed to load 2D fishing module:', err);
+        console.error('[WanZai-Android] failed to load 2D fishing module:', err);
         return null;
       })
       .finally(() => {
@@ -1002,11 +1002,11 @@ function syncEngine2DState(): void {
   engine.resize();
 }
 
-function ensureEngine2D(): Promise<KuroCatEngine | null> {
+function ensureEngine2D(): Promise<WanZaiEngine | null> {
   if (engine) return Promise.resolve(engine);
   if (loading2dPromise) return loading2dPromise;
   loading2dPromise = import('./catEngine')
-    .then(({ KuroCatEngine: Engine2DCtor }) => {
+    .then(({ WanZaiEngine: Engine2DCtor }) => {
       loading2dPromise = null;
       if (engine) return engine;
       if (memoryTrimmedOffscreen || (wants3DNow() && engine3d)) return null;
@@ -1083,7 +1083,7 @@ function activateRenderEngine(prevSkinForHandover?: typeof currentSkin): void {
     if (!engine3d) {
       if (!loading3dPromise) {
         loading3dPromise = import('./catEngine3d')
-          .then(({ KuroCatEngine3D: Engine3DCtor }) => {
+          .then(({ WanZaiEngine3D: Engine3DCtor }) => {
             loading3dPromise = null;
             if (webgl3dUnavailable || memoryTrimmedOffscreen || !wants3DNow()) return;
             try {

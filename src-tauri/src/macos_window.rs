@@ -1233,7 +1233,7 @@ pub fn query_main_window_geom(window: &WebviewWindow) -> Option<(bool, f64, i32,
 }
 
 /// Checks whether the frontmost macOS application is a Remote Desktop / screen-sharing client
-/// so KuroCat can temporarily yield beneath it without hiding (#40 cross-platform parity).
+/// so WanZai can temporarily yield beneath it without hiding (#40 cross-platform parity).
 pub fn frontmost_is_remote_desktop() -> bool {
     let front = cached_frontmost_app();
     if front.pid <= 0 {
@@ -1332,7 +1332,7 @@ unsafe fn cg_window_bounds(dict: *mut objc2::runtime::AnyObject) -> Option<(f64,
 }
 
 /// Checks whether the frontmost macOS application is an active game running in fullscreen
-/// (covering the full bounds of an active display) so KuroCat yields smoothly beneath Metal /
+/// (covering the full bounds of an active display) so WanZai yields smoothly beneath Metal /
 /// exclusive fullscreen games just like Windows `QUNS_RUNNING_D3D_FULL_SCREEN` & Linux X11.
 pub fn frontmost_is_fullscreen_game() -> bool {
     if !crate::game_detect::is_game_active() {
@@ -1403,7 +1403,7 @@ pub fn frontmost_is_fullscreen_game() -> bool {
 }
 
 /// Returns `true` when the topmost visible non-transparent macOS window at Quartz point `(px, py)`
-/// belongs to KuroCat's own process, preventing unfocused click/drag fallbacks from firing through
+/// belongs to WanZai's own process, preventing unfocused click/drag fallbacks from firing through
 /// overlapping apps or popups (matching Windows `win_point_belongs_to_pet`).
 pub fn point_belongs_to_pet(px: f64, py: f64) -> bool {
     use objc2::msg_send;
@@ -1454,7 +1454,7 @@ pub fn point_belongs_to_pet(px: f64, py: f64) -> bool {
     })
 }
 
-/// Configures zero-budget `NSURLCache` caps on macOS startup since all KuroCat assets are
+/// Configures zero-budget `NSURLCache` caps on macOS startup since all WanZai assets are
 /// served from embedded `tauri://localhost` resources rather than HTTP caches (#161).
 pub fn apply_webview_low_memory(_window: &WebviewWindow) {
     use objc2::msg_send;
@@ -1612,7 +1612,7 @@ fn sync_rdp_yield_level_on_main(win: &WebviewWindow) {
     });
 }
 
-/// Smoothly yields KuroCat from `NSStatusWindowLevel` down to `NSNormalWindowLevel` while a
+/// Smoothly yields WanZai from `NSStatusWindowLevel` down to `NSNormalWindowLevel` while a
 /// Remote Desktop app is active, then restores the appropriate level when switching away (#40, #168).
 pub fn set_yielded_below_remote_desktop(window: &WebviewWindow, yielded: bool) {
     YIELDED_BELOW_RDP.store(yielded, Ordering::Release);

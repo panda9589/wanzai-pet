@@ -9,7 +9,7 @@ import type {
 import { NaiwaDeskGlbDevOverlay, type NaiwaDeskDevHost } from './naiwaDeskGlbDev';
 
 /**
- * 3D Naiwa ("奶蛙") character adapter for KuroCatEngine3D.
+ * 3D Naiwa ("奶蛙") character adapter for WanZaiEngine3D.
  *
  * Mounts the 5189 GLB Naiwa desk rig (`NaiwaDeskGlbDevOverlay`) cleanly with
  * zero legacy procedural fallback mesh (so there is never an old-model flash

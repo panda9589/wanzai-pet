@@ -220,8 +220,8 @@ export function normalizeFishingSceneId(_raw: unknown): FishingSceneId {
   return 'boat';
 }
 
-export const FISHING_STORAGE_KEY = 'kurocat_fishing_v1';
-const DEV_TEST_CASTS_GRANT_KEY = 'kurocat_dev_fishing_casts_1000_v1';
+export const FISHING_STORAGE_KEY = 'wanzai_fishing_v1';
+const DEV_TEST_CASTS_GRANT_KEY = 'wanzai_dev_fishing_casts_1000_v1';
 
 export function cloneFishingSnapshot(snap: FishingSnapshot): FishingSnapshot {
   const ruleMode = normalizeFishingRuleMode(snap.ruleMode, snap.typingCountEnabled);
@@ -425,7 +425,7 @@ export function loadFishingSnapshot(): FishingSnapshot {
   if (grantCastsTarget > 0) {
     const grantKey =
       ENV_TEST_CASTS_GRANT > 0
-        ? `kurocat_test_fishing_casts_${grantCastsTarget}_v1`
+        ? `wanzai_test_fishing_casts_${grantCastsTarget}_v1`
         : DEV_TEST_CASTS_GRANT_KEY;
     try {
       if (window.localStorage.getItem(grantKey) !== '1') {

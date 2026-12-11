@@ -2,7 +2,7 @@
 
 Usage: python scripts/build-wanzai-pack.py <layers-dir> <out.json>
 Reads base/leftPaw/rightPaw/tail (+ optional blink/happy/sleep/privacy) PNGs plus
-layers.json pivots and writes a kurocat_skin_package with every layer inlined as
+layers.json pivots and writes a wanzai_skin_package with every layer inlined as
 a data URL.
 """
 
@@ -85,7 +85,7 @@ if (layers_dir / "leftPawMouse.png").exists():
 
 pkg = {
     "schemaVersion": 1,
-    "kind": "kurocat_skin_package",
+    "kind": "wanzai_skin_package",
     "characterKind": "sprite_2d",
     "shortCode": "WZ2D-0001",
     "id": "wanzai",

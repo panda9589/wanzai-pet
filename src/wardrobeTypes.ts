@@ -268,7 +268,7 @@ export type CustomCatParts2D = Partial<Record<CatPart2DId, CustomPart2DData>>;
 
 export interface PlazaAdoptPackage {
   schemaVersion: 1;
-  kind: 'kurocat_skin_package';
+  kind: 'wanzai_skin_package';
   characterKind?: PlazaCharacterKind;
   shortCode: string;
   id: string;

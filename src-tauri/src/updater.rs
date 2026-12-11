@@ -4,14 +4,14 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 use tauri::{AppHandle, Emitter};
 
-const OFFICIAL_API_LATEST: &str = "https://kurocat.org/releases/latest.json";
-const CNB_API_LATEST: &str = "https://cnb.cool/kurocat/KuroCat/-/git/raw/main/latest.json";
-const QIANYI_API_LATEST: &str = "https://qianyi.one/kurocat/releases/latest.json";
-const REPO_API_LATEST: &str = "https://api.github.com/repos/qianyiai/KuroCat/releases/latest";
-const REPO_RELEASES_PAGE: &str = "https://github.com/qianyiai/KuroCat/releases/latest";
-const OFFICIAL_RELEASES_BASE: &str = "https://kurocat.org/releases";
-const CNB_RELEASES_BASE: &str = "https://cnb.cool/kurocat/KuroCat/-/releases/download";
-const GH_RELEASES_BASE: &str = "https://github.com/qianyiai/KuroCat/releases/download";
+const OFFICIAL_API_LATEST: &str = "https://panda9589.github.io/wanzai-pet/releases/latest.json";
+const CNB_API_LATEST: &str = "https://panda9589.github.io/wanzai-pet/releases/latest.json";
+const QIANYI_API_LATEST: &str = "https://panda9589.github.io/wanzai-pet/releases/latest.json";
+const REPO_API_LATEST: &str = "https://api.github.com/repos/panda9589/wanzai-pet/releases/latest";
+const REPO_RELEASES_PAGE: &str = "https://github.com/panda9589/wanzai-pet/releases/latest";
+const OFFICIAL_RELEASES_BASE: &str = "https://panda9589.github.io/wanzai-pet/releases";
+const CNB_RELEASES_BASE: &str = "https://panda9589.github.io/wanzai-pet/releases";
+const GH_RELEASES_BASE: &str = "https://github.com/panda9589/wanzai-pet/releases/download";
 const FIRST_RUN_MARKER_FILE: &str = ".first-run-pending";
 
 const DOWNLOAD_MIN_SPEED_BYTES_PER_SEC: u64 = 30 * 1024;
@@ -58,7 +58,7 @@ fn consume_first_run_flag() {
 }
 
 fn user_agent_value() -> String {
-    format!("KuroCat/{} ({})", CURRENT_VERSION, std::env::consts::OS)
+    format!("WanZai/{} ({})", CURRENT_VERSION, std::env::consts::OS)
 }
 
 fn build_mirror_latest_url(base_url: &str, is_first_run: bool) -> String {
@@ -475,11 +475,11 @@ fn strip_bullet_prefix(s: &str) -> Option<&str> {
         .or_else(|| s.strip_prefix("*\t"))
 }
 
-fn strip_kurocat_version_prefix(s: &str) -> &str {
+fn strip_wanzai_version_prefix(s: &str) -> &str {
     let trimmed = s.trim();
     let lower_prefix_ok = trimmed
         .get(..7)
-        .map(|p| p.eq_ignore_ascii_case("kurocat"))
+        .map(|p| p.eq_ignore_ascii_case("wanzai"))
         .unwrap_or(false);
     if !lower_prefix_ok {
         return trimmed;
@@ -532,7 +532,7 @@ fn split_outside_parens(text: &str, sep: char) -> Vec<&str> {
 }
 
 fn split_paragraph_highlights(text: &str) -> Vec<String> {
-    let stripped = strip_kurocat_version_prefix(text);
+    let stripped = strip_wanzai_version_prefix(text);
     let cleaned = strip_inline_markdown(stripped);
     if cleaned.is_empty() {
         return Vec::new();
@@ -669,7 +669,7 @@ pub fn extract_release_notes(body: &str, highlights: &[String]) -> Vec<String> {
     let mut out = Vec::new();
     for (idx, line) in plain_lines.iter().enumerate() {
         let candidate = if idx == 0 {
-            strip_kurocat_version_prefix(line)
+            strip_wanzai_version_prefix(line)
         } else {
             line.as_str()
         };
@@ -706,7 +706,7 @@ fn resolve_changelog_url(rel: &GhRelease, latest_clean: &str) -> String {
     if clean.is_empty() {
         REPO_RELEASES_PAGE.to_string()
     } else {
-        format!("https://github.com/qianyiai/KuroCat/releases/tag/v{}", clean)
+        format!("https://github.com/panda9589/wanzai-pet/releases/tag/v{}", clean)
     }
 }
 
@@ -808,7 +808,7 @@ fn collect_install_download_candidates(info: &UpdateInfo) -> Vec<String> {
 fn describe_mirror_label(url: &str) -> &'static str {
     if url.starts_with("https://cnb.cool/") {
         "国内加速镜像 (CNB)"
-    } else if url.starts_with("https://kurocat.org/") || url.starts_with("https://qianyi.one/") {
+    } else if url.starts_with("https://panda9589.github.io/wanzai-pet/") || url.starts_with("https://qianyi.one/") {
         "官方主线路"
     } else if url.starts_with("https://github.com/") {
         "GitHub 备用源"
@@ -1580,7 +1580,7 @@ fn fetch_latest_release_json(background: bool) -> Result<String, String> {
     // 4. GitHub Releases API fallback
     let is_first = has_pending_first_run();
     let mirror_hdrs = if is_first {
-        Some("Accept: application/json\r\nCache-Control: no-cache\r\nX-KuroCat-First-Run: 1\r\n")
+        Some("Accept: application/json\r\nCache-Control: no-cache\r\nX-WanZai-First-Run: 1\r\n")
     } else {
         Some("Accept: application/json\r\nCache-Control: no-cache\r\n")
     };
@@ -1708,7 +1708,7 @@ fn fetch_json_from_url(
         "Cache-Control: no-cache",
     ]);
     if first_run_hdr {
-        cmd.args(["-H", "X-KuroCat-First-Run: 1"]);
+        cmd.args(["-H", "X-WanZai-First-Run: 1"]);
     }
     let output = cmd
         .arg(url)
@@ -1955,7 +1955,7 @@ fn download_and_verify_windows(
     let mut file = std::fs::File::create(&part_path)
         .map_err(|e| format!("无法创建下载临时文件: {}", e))?;
 
-    let ua = format!("KuroCat/{}", CURRENT_VERSION);
+    let ua = format!("WanZai/{}", CURRENT_VERSION);
     let mut hasher = Sha256::new();
     let mut total_bytes: u64 = 0;
     let overall_start = Instant::now();
@@ -2055,7 +2055,7 @@ fn download_with_mirrors_windows(
 }
 
 /// Launches a Windows installer or newly-replaced binary detached from our kill-on-close
-/// Job Object (`CREATE_BREAKAWAY_FROM_JOB`) so it survives when the current KuroCat exits.
+/// Job Object (`CREATE_BREAKAWAY_FROM_JOB`) so it survives when the current WanZai exits.
 /// Falls back to a normal spawn if an outer parent Job Object forbids breakaway.
 #[cfg(windows)]
 fn spawn_detached_windows<S: AsRef<std::ffi::OsStr>>(
@@ -2109,9 +2109,9 @@ fn install_windows_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), Stri
     let asset_name = info
         .asset_name
         .as_deref()
-        .unwrap_or("KuroCat-update.exe");
+        .unwrap_or("WanZai-update.exe");
 
-    let temp_dir = std::env::temp_dir().join("kurocat-updates");
+    let temp_dir = std::env::temp_dir().join("wanzai-updates");
     let _ = std::fs::create_dir_all(&temp_dir);
     let safe_name = asset_name.replace(['\\', '/', ':', '*', '?', '"', '<', '>', '|'], "_");
     let target_file = temp_dir.join(safe_name);
@@ -2199,7 +2199,7 @@ fn install_macos_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), String
     let asset_name = info
         .asset_name
         .as_deref()
-        .unwrap_or("KuroCat-macos-universal.app.tar.gz");
+        .unwrap_or("WanZai-macos-universal.app.tar.gz");
 
     if !asset_name.to_ascii_lowercase().ends_with(".tar.gz") {
         open_url_in_browser(primary_url);
@@ -2207,12 +2207,12 @@ fn install_macos_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), String
     }
 
     let app_bundle = find_current_macos_app_bundle()
-        .unwrap_or_else(|| PathBuf::from("/Applications/KuroCat.app"));
+        .unwrap_or_else(|| PathBuf::from("/Applications/WanZai.app"));
 
-    let temp_dir = std::env::temp_dir().join(format!("kurocat-update-{}", info.latest_version));
+    let temp_dir = std::env::temp_dir().join(format!("wanzai-update-{}", info.latest_version));
     let _ = std::fs::remove_dir_all(&temp_dir);
     std::fs::create_dir_all(&temp_dir).map_err(|e| e.to_string())?;
-    let archive_path = temp_dir.join("KuroCat-update.app.tar.gz");
+    let archive_path = temp_dir.join("WanZai-update.app.tar.gz");
 
     let mut downloaded_ok = false;
     let mut last_err = "下载 macOS 更新包失败".to_string();
@@ -2243,9 +2243,9 @@ fn install_macos_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), String
                 "--max-time",
                 &max_time,
                 "-H",
-                &format!("User-Agent: KuroCat/{}", CURRENT_VERSION),
+                &format!("User-Agent: WanZai/{}", CURRENT_VERSION),
                 "-o",
-                archive_path.to_str().unwrap_or("/tmp/KuroCat-update.app.tar.gz"),
+                archive_path.to_str().unwrap_or("/tmp/WanZai-update.app.tar.gz"),
                 url,
             ])
             .output();
@@ -2326,7 +2326,7 @@ fn install_macos_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), String
         return Err("解压更新包失败".to_string());
     }
 
-    // Find extracted .app (KuroCat.app or KuroCatPet.app)
+    // Find extracted .app (WanZai.app or WanZaiPet.app)
     let new_app = std::fs::read_dir(&extract_dir)
         .ok()
         .and_then(|mut it| {
@@ -2367,8 +2367,8 @@ fn install_macos_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), String
            /usr/bin/xattr -dr com.apple.quarantine '{dst}' 2>/dev/null || true; \
            REQ=$(/usr/bin/codesign -d -r- '{dst}' 2>&1 || true); \
            if printf '%s' \"$REQ\" | /usr/bin/grep -q 'cdhash' && ! printf '%s' \"$REQ\" | /usr/bin/grep -q 'anchor apple'; then \
-             /usr/bin/tccutil reset Accessibility com.kurocat.pet >/dev/null 2>&1 || true; \
-             /usr/bin/tccutil reset ListenEvent com.kurocat.pet >/dev/null 2>&1 || true; \
+             /usr/bin/tccutil reset Accessibility com.wanzai.pet >/dev/null 2>&1 || true; \
+             /usr/bin/tccutil reset ListenEvent com.wanzai.pet >/dev/null 2>&1 || true; \
              sleep 0.2; \
            fi; \
            /usr/bin/open -n '{dst}' --args --wait-pid {pid}; \
@@ -2530,18 +2530,18 @@ mod tests {
     fn qianyi_mirror_latest_json_parses_assets_and_digest() {
         let sample = r#"{
             "tag_name": "v9.9.9",
-            "html_url": "https://qianyi.one/kurocat/",
+            "html_url": "https://panda9589.github.io/wanzai-pet/",
             "body": "Performance & UX update",
             "assets": [
                 {
-                    "name": "KuroCat-9.9.9-x64-setup.exe",
-                    "browser_download_url": "https://qianyi.one/kurocat/releases/v9.9.9/KuroCat-9.9.9-x64-setup.exe",
+                    "name": "WanZai-9.9.9-x64-setup.exe",
+                    "browser_download_url": "https://panda9589.github.io/wanzai-pet/releases/v9.9.9/KuroCat-9.9.9-x64-setup.exe",
                     "size": 2250000,
                     "digest": "sha256:05c1be2c444f5303770f6d59e216bc0ed7b69321fc44368e4ec231405570f950"
                 },
                 {
-                    "name": "KuroCat-9.9.9-macos-universal.app.tar.gz",
-                    "browser_download_url": "https://qianyi.one/kurocat/releases/v9.9.9/KuroCat-9.9.9-macos-universal.app.tar.gz",
+                    "name": "WanZai-9.9.9-macos-universal.app.tar.gz",
+                    "browser_download_url": "https://panda9589.github.io/wanzai-pet/releases/v9.9.9/KuroCat-9.9.9-macos-universal.app.tar.gz",
                     "size": 3100000,
                     "digest": "sha256:05c1be2c444f5303770f6d59e216bc0ed7b69321fc44368e4ec231405570f950"
                 }
@@ -2563,36 +2563,36 @@ mod tests {
     fn select_asset_distinguishes_linux_standard_and_kylin_v10() {
         let assets = vec![
             GhAsset {
-                name: "KuroCat-v5.1.7-kylin-v10-arm64.deb".to_string(),
-                browser_download_url: "https://kurocat.org/releases/v5.1.7/KuroCat-v5.1.7-kylin-v10-arm64.deb".to_string(),
+                name: "WanZai-v5.1.7-kylin-v10-arm64.deb".to_string(),
+                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.7/KuroCat-v5.1.7-kylin-v10-arm64.deb".to_string(),
                 mirror_urls: Vec::new(),
                 size: Some(3200000),
                 digest: None,
             },
             GhAsset {
-                name: "KuroCat-v5.1.7-kylin-v10-amd64.deb".to_string(),
-                browser_download_url: "https://kurocat.org/releases/v5.1.7/KuroCat-v5.1.7-kylin-v10-amd64.deb".to_string(),
+                name: "WanZai-v5.1.7-kylin-v10-amd64.deb".to_string(),
+                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.7/KuroCat-v5.1.7-kylin-v10-amd64.deb".to_string(),
                 mirror_urls: Vec::new(),
                 size: Some(3200000),
                 digest: None,
             },
             GhAsset {
-                name: "KuroCat-v5.1.7-linux-arm64.deb".to_string(),
-                browser_download_url: "https://kurocat.org/releases/v5.1.7/KuroCat-v5.1.7-linux-arm64.deb".to_string(),
+                name: "WanZai-v5.1.7-linux-arm64.deb".to_string(),
+                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.7/KuroCat-v5.1.7-linux-arm64.deb".to_string(),
                 mirror_urls: Vec::new(),
                 size: Some(3500000),
                 digest: None,
             },
             GhAsset {
-                name: "KuroCat-v5.1.7-linux-amd64.deb".to_string(),
-                browser_download_url: "https://kurocat.org/releases/v5.1.7/KuroCat-v5.1.7-linux-amd64.deb".to_string(),
+                name: "WanZai-v5.1.7-linux-amd64.deb".to_string(),
+                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.7/KuroCat-v5.1.7-linux-amd64.deb".to_string(),
                 mirror_urls: Vec::new(),
                 size: Some(3500000),
                 digest: None,
             },
             GhAsset {
-                name: "KuroCat-v5.1.7-uos20-kylin-loongarch64.deb".to_string(),
-                browser_download_url: "https://kurocat.org/releases/v5.1.7/KuroCat-v5.1.7-uos20-kylin-loongarch64.deb".to_string(),
+                name: "WanZai-v5.1.7-uos20-kylin-loongarch64.deb".to_string(),
+                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.7/KuroCat-v5.1.7-uos20-kylin-loongarch64.deb".to_string(),
                 mirror_urls: Vec::new(),
                 size: Some(3300000),
                 digest: None,
@@ -2600,23 +2600,23 @@ mod tests {
         ];
         assert_eq!(
             select_asset(&assets, "linux-loongarch64-deb").map(|a| a.name.as_str()),
-            Some("KuroCat-v5.1.7-uos20-kylin-loongarch64.deb")
+            Some("WanZai-v5.1.7-uos20-kylin-loongarch64.deb")
         );
         assert_eq!(
             select_asset(&assets, "linux-kylin-v10-deb-arm64").map(|a| a.name.as_str()),
-            Some("KuroCat-v5.1.7-kylin-v10-arm64.deb")
+            Some("WanZai-v5.1.7-kylin-v10-arm64.deb")
         );
         assert_eq!(
             select_asset(&assets, "linux-kylin-v10-deb-amd64").map(|a| a.name.as_str()),
-            Some("KuroCat-v5.1.7-kylin-v10-amd64.deb")
+            Some("WanZai-v5.1.7-kylin-v10-amd64.deb")
         );
         assert_eq!(
             select_asset(&assets, "linux-deb-arm64").map(|a| a.name.as_str()),
-            Some("KuroCat-v5.1.7-linux-arm64.deb")
+            Some("WanZai-v5.1.7-linux-arm64.deb")
         );
         assert_eq!(
             select_asset(&assets, "linux-deb-amd64").map(|a| a.name.as_str()),
-            Some("KuroCat-v5.1.7-linux-amd64.deb")
+            Some("WanZai-v5.1.7-linux-amd64.deb")
         );
     }
 
@@ -2624,15 +2624,15 @@ mod tests {
     fn select_asset_distinguishes_win7_x64_and_x86() {
         let assets = vec![
             GhAsset {
-                name: "KuroCat-v5.1.3-win7-x64-portable.zip".to_string(),
-                browser_download_url: "https://kurocat.org/releases/v5.1.3/KuroCat-v5.1.3-win7-x64-portable.zip".to_string(),
+                name: "WanZai-v5.1.3-win7-x64-portable.zip".to_string(),
+                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.3/KuroCat-v5.1.3-win7-x64-portable.zip".to_string(),
                 mirror_urls: Vec::new(),
                 size: Some(187971195),
                 digest: None,
             },
             GhAsset {
-                name: "KuroCat-v5.1.3-win7-x86-portable.zip".to_string(),
-                browser_download_url: "https://kurocat.org/releases/v5.1.3/KuroCat-v5.1.3-win7-x86-portable.zip".to_string(),
+                name: "WanZai-v5.1.3-win7-x86-portable.zip".to_string(),
+                browser_download_url: "https://panda9589.github.io/wanzai-pet/releases/v5.1.3/KuroCat-v5.1.3-win7-x86-portable.zip".to_string(),
                 mirror_urls: Vec::new(),
                 size: Some(170000000),
                 digest: None,
@@ -2640,11 +2640,11 @@ mod tests {
         ];
         assert_eq!(
             select_asset(&assets, "windows-win7").map(|a| a.name.as_str()),
-            Some("KuroCat-v5.1.3-win7-x64-portable.zip")
+            Some("WanZai-v5.1.3-win7-x64-portable.zip")
         );
         assert_eq!(
             select_asset(&assets, "windows-win7-x86").map(|a| a.name.as_str()),
-            Some("KuroCat-v5.1.3-win7-x86-portable.zip")
+            Some("WanZai-v5.1.3-win7-x86-portable.zip")
         );
     }
 
@@ -2673,11 +2673,11 @@ mod tests {
     #[test]
     fn http_url_parser_handles_github_endpoints() {
         let (https, host, port, path) =
-            parse_http_url("https://api.github.com/repos/qianyiai/KuroCat/releases/latest").unwrap();
+            parse_http_url("https://api.github.com/repos/panda9589/wanzai-pet/releases/latest").unwrap();
         assert!(https);
         assert_eq!(host, "api.github.com");
         assert_eq!(port, 443);
-        assert_eq!(path, "/repos/qianyiai/KuroCat/releases/latest");
+        assert_eq!(path, "/repos/panda9589/wanzai-pet/releases/latest");
 
         let (https2, host2, port2, path2) =
             parse_http_url("http://127.0.0.1:8080/dl?v=1").unwrap();
@@ -2719,7 +2719,7 @@ mod tests {
     #[test]
     fn user_agent_and_first_run_url_are_formatted_cleanly() {
         let ua = user_agent_value();
-        assert!(ua.starts_with(&format!("KuroCat/{} (", CURRENT_VERSION)));
+        assert!(ua.starts_with(&format!("WanZai/{} (", CURRENT_VERSION)));
         assert!(ua.ends_with(')'));
         assert_eq!(
             build_mirror_latest_url(OFFICIAL_API_LATEST, false),
@@ -2733,10 +2733,10 @@ mod tests {
 
     #[test]
     fn extract_release_notes_parses_real_github_v521_markdown() {
-        let body = r#"## ✨ KuroCat v5.2.1 — 皮肤广场开放角色原生渲染 · 本地导入折叠滚动 · 衣橱饰品联动修复 · 全平台同步升级
+        let body = r#"## ✨ WanZai v5.2.1 — 皮肤广场开放角色原生渲染 · 本地导入折叠滚动 · 衣橱饰品联动修复 · 全平台同步升级
 
-> 唯一官方网站：**[https://kurocat.org/](https://kurocat.org/)** · 皮肤广场：**[https://kurocat.org/skins](https://kurocat.org/skins)**
-> ⚠️ 谨防仿冒站 `kurocat.net`（存在恶意安装包风险），请仅从官方站点、GitHub Releases 下载。
+> 唯一官方网站：**[https://panda9589.github.io/wanzai-pet/](https://panda9589.github.io/wanzai-pet/)** · 皮肤广场：**[https://panda9589.github.io/wanzai-pet/skins](https://panda9589.github.io/wanzai-pet/skins)**
+> ⚠️ 谨防仿冒站 `wanzai.net`（存在恶意安装包风险），请仅从官方站点、GitHub Releases 下载。
 
 ### 🌟 本版核心更新 / What's New
 
@@ -2744,8 +2744,8 @@ mod tests {
   - 修复此前导入皮肤广场 `KC2D-*` / `KC3D-*` 开放角色时退回默认小黑猫的问题。
 - **📂 右键菜单「本地导入」折叠与独立滚动**
   - 右键菜单的「本地导入」皮肤列表支持点击标题一键折叠/展开。
-- **🎀 衣橱饰品按皮肤独立联动 & 级联清理（社区 PR [#242](https://github.com/qianyiai/KuroCat/pull/242)）**
-  - 感谢社区贡献者 [@XunYeVicky](https://github.com/XunYeVicky) 贡献 PR [#242](https://github.com/qianyiai/KuroCat/pull/242)。
+- **🎀 衣橱饰品按皮肤独立联动 & 级联清理（社区 PR [#242](https://github.com/panda9589/wanzai-pet/pull/242)）**
+  - 感谢社区贡献者 [@XunYeVicky](https://github.com/XunYeVicky) 贡献 PR [#242](https://github.com/panda9589/wanzai-pet/pull/242)。
 - **🛠️ 全平台同步修复（7 大端 14 包齐发）**
   - __Windows 7 SP1__ 与 `银河麒麟 V10` 同步升级。
 - **🧪 第五条更新不应出现在前四条摘要中**
@@ -2756,7 +2756,7 @@ mod tests {
 
 | 平台 | 文件名 | 大小 | SHA-256 |
 | --- | --- | ---: | --- |
-| **Windows 10/11 (x64)** | `KuroCat-5.2.1-x64-setup.exe` | 4.15 MB | `d26eb3e4b8f7af43` |
+| **Windows 10/11 (x64)** | `WanZai-5.2.1-x64-setup.exe` | 4.15 MB | `d26eb3e4b8f7af43` |
 "#;
 
         let notes = extract_release_notes(body, &[]);
@@ -2771,7 +2771,7 @@ mod tests {
         );
         let summary = build_notes_summary(&notes);
         assert!(!summary.contains("⚠️"));
-        assert!(!summary.contains("kurocat.net"));
+        assert!(!summary.contains("wanzai.net"));
         assert!(!summary.contains("SHA-256"));
         assert!(!summary.contains("d26eb3e4b8f7af43"));
         assert!(summary.contains("🎭 桌面端原生支持皮肤广场开放角色"));
@@ -2781,17 +2781,17 @@ mod tests {
     fn latest_json_synthesizes_changelog_url_and_splits_paragraph_body() {
         let sample = r#"{
             "tag_name": "v5.2.1",
-            "html_url": "https://kurocat.org/",
-            "body": "KuroCat v5.2.1 — 桌面端原生支持皮肤广场开放角色（sprite_2d / procedural_3d / glb_3d）与离线缓存、右键菜单本地导入折叠滚动、社区 PR #242 衣橱饰品联动与级联清理，以及 Win7 SP1 / 银河麒麟 V10 / 龙芯 LoongArch64 / Android 全平台 7 大端 14 包同步升级。",
+            "html_url": "https://panda9589.github.io/wanzai-pet/",
+            "body": "WanZai v5.2.1 — 桌面端原生支持皮肤广场开放角色（sprite_2d / procedural_3d / glb_3d）与离线缓存、右键菜单本地导入折叠滚动、社区 PR #242 衣橱饰品联动与级联清理，以及 Win7 SP1 / 银河麒麟 V10 / 龙芯 LoongArch64 / Android 全平台 7 大端 14 包同步升级。",
             "assets": []
         }"#;
         let rel: GhRelease = serde_json::from_str(sample).expect("parse latest.json");
         let info = build_update_info_from_release(&rel, "5.2.0", "windows-nsis");
 
-        assert_eq!(info.release_url, "https://kurocat.org/");
+        assert_eq!(info.release_url, "https://panda9589.github.io/wanzai-pet/");
         assert_eq!(
             info.changelog_url,
-            "https://github.com/qianyiai/KuroCat/releases/tag/v5.2.1"
+            "https://github.com/panda9589/wanzai-pet/releases/tag/v5.2.1"
         );
         assert_eq!(
             info.release_notes,
@@ -2806,7 +2806,7 @@ mod tests {
         let serialized = serde_json::to_value(&info).expect("serialize UpdateInfo");
         assert_eq!(
             serialized["changelogUrl"],
-            "https://github.com/qianyiai/KuroCat/releases/tag/v5.2.1"
+            "https://github.com/panda9589/wanzai-pet/releases/tag/v5.2.1"
         );
         assert_eq!(serialized["releaseNotes"].as_array().map(|a| a.len()), Some(4));
     }
@@ -2815,10 +2815,10 @@ mod tests {
     fn latest_json_explicit_highlights_and_changelog_url_take_priority() {
         let sample = r#"{
             "tag_name": "v5.2.2",
-            "html_url": "https://kurocat.org/",
-            "changelog_url": "https://kurocat.org/changelog#v5.2.2",
+            "html_url": "https://panda9589.github.io/wanzai-pet/",
+            "changelog_url": "https://panda9589.github.io/wanzai-pet/changelog#v5.2.2",
             "highlights": [
-                "**更新弹窗** 新增 `更新内容` 摘要预览与 [完整日志](https://kurocat.org/changelog) 入口",
+                "**更新弹窗** 新增 `更新内容` 摘要预览与 [完整日志](https://panda9589.github.io/wanzai-pet/changelog) 入口",
                 "__右键菜单__ 交互细节优化",
                 "修复多屏缩放定位",
                 "同步全平台构建",
@@ -2829,7 +2829,7 @@ mod tests {
         let rel: GhRelease = serde_json::from_str(sample).expect("parse explicit highlights json");
         let info = build_update_info_from_release(&rel, "5.2.1", "windows-nsis");
 
-        assert_eq!(info.changelog_url, "https://kurocat.org/changelog#v5.2.2");
+        assert_eq!(info.changelog_url, "https://panda9589.github.io/wanzai-pet/changelog#v5.2.2");
         assert_eq!(
             info.release_notes,
             vec![
@@ -2847,7 +2847,7 @@ mod tests {
         let long_bullet = format!("- **{}**", "更".repeat(90));
         let rel = GhRelease {
             tag_name: "v5.3.0".to_string(),
-            html_url: Some("https://github.com/qianyiai/KuroCat/releases/tag/v5.3.0".to_string()),
+            html_url: Some("https://github.com/panda9589/wanzai-pet/releases/tag/v5.3.0".to_string()),
             changelog_url: Some("http://insecure.example.com/notes".to_string()),
             body: Some(long_bullet),
             highlights: Vec::new(),
@@ -2856,14 +2856,14 @@ mod tests {
         let info = build_update_info_from_release(&rel, "5.2.1", "macos-app");
         assert_eq!(
             info.changelog_url,
-            "https://github.com/qianyiai/KuroCat/releases/tag/v5.3.0"
+            "https://github.com/panda9589/wanzai-pet/releases/tag/v5.3.0"
         );
         assert_eq!(info.release_notes.len(), 1);
         assert_eq!(info.release_notes[0].chars().count(), MAX_RELEASE_NOTE_CHARS);
         assert!(info.release_notes[0].ends_with('…'));
 
         let semi_notes = extract_release_notes(
-            "KuroCat v5.3.0 - 修复 Win7 托盘图标；支持更新弹窗查看日志；降低后台内存占用",
+            "WanZai v5.3.0 - 修复 Win7 托盘图标；支持更新弹窗查看日志；降低后台内存占用",
             &[],
         );
         assert_eq!(
@@ -2876,7 +2876,7 @@ mod tests {
         );
 
         let plus_notes = extract_release_notes(
-            "KuroCat v5.3.0 — Release notes preview + Changelog button + Cleaner tooltips",
+            "WanZai v5.3.0 — Release notes preview + Changelog button + Cleaner tooltips",
             &[],
         );
         assert_eq!(
@@ -2893,15 +2893,15 @@ mod tests {
     fn download_candidates_prioritize_primary_then_mirrors_then_cnb_and_github() {
         let sample = r#"{
             "tag_name": "v5.2.3",
-            "html_url": "https://kurocat.org/",
+            "html_url": "https://panda9589.github.io/wanzai-pet/",
             "assets": [
                 {
-                    "name": "KuroCat-5.2.3-x64-setup.exe",
-                    "browser_download_url": "https://kurocat.org/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                    "name": "WanZai-5.2.3-x64-setup.exe",
+                    "browser_download_url": "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
                     "mirror_urls": [
-                        "https://dl.example.cn/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                        "https://dl.example.cn/releases/v5.2.3/WanZai-5.2.3-x64-setup.exe",
                         "http://insecure.example.com/blocked.exe",
-                        "https://kurocat.org/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe"
+                        "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe"
                     ],
                     "size": 4400000
                 }
@@ -2912,10 +2912,10 @@ mod tests {
         assert_eq!(
             info.download_urls,
             vec![
-                "https://kurocat.org/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://dl.example.cn/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://cnb.cool/kurocat/KuroCat/-/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://github.com/qianyiai/KuroCat/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://dl.example.cn/releases/v5.2.3/WanZai-5.2.3-x64-setup.exe",
+                "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://github.com/panda9589/wanzai-pet/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
             ]
         );
         assert_eq!(info.download_url.as_deref(), Some(info.download_urls[0].as_str()));
@@ -2925,14 +2925,14 @@ mod tests {
     fn download_candidates_from_cnb_latest_json_put_cnb_first() {
         let sample = r#"{
             "tag_name": "v5.2.3",
-            "html_url": "https://kurocat.org/",
+            "html_url": "https://panda9589.github.io/wanzai-pet/",
             "assets": [
                 {
-                    "name": "KuroCat-5.2.3-x64-setup.exe",
-                    "browser_download_url": "https://cnb.cool/kurocat/KuroCat/-/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                    "name": "WanZai-5.2.3-x64-setup.exe",
+                    "browser_download_url": "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
                     "mirror_urls": [
-                        "https://kurocat.org/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                        "https://github.com/qianyiai/KuroCat/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe"
+                        "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                        "https://github.com/panda9589/wanzai-pet/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe"
                     ]
                 }
             ]
@@ -2942,9 +2942,9 @@ mod tests {
         assert_eq!(
             info.download_urls,
             vec![
-                "https://cnb.cool/kurocat/KuroCat/-/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://kurocat.org/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://github.com/qianyiai/KuroCat/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://github.com/panda9589/wanzai-pet/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
             ]
         );
     }
@@ -2955,8 +2955,8 @@ mod tests {
             "tag_name": "v5.2.3",
             "assets": [
                 {
-                    "name": "KuroCat-v5.2.3-win7-x64-portable.zip",
-                    "browser_download_url": "https://kurocat.org/releases/v5.2.3/KuroCat-v5.2.3-win7-x64-portable.zip"
+                    "name": "WanZai-v5.2.3-win7-x64-portable.zip",
+                    "browser_download_url": "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-v5.2.3-win7-x64-portable.zip"
                 }
             ]
         }"#;
@@ -2965,8 +2965,8 @@ mod tests {
         assert_eq!(
             info.download_urls,
             vec![
-                "https://kurocat.org/releases/v5.2.3/KuroCat-v5.2.3-win7-x64-portable.zip",
-                "https://github.com/qianyiai/KuroCat/releases/download/v5.2.3/KuroCat-v5.2.3-win7-x64-portable.zip",
+                "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-v5.2.3-win7-x64-portable.zip",
+                "https://github.com/panda9589/wanzai-pet/releases/download/v5.2.3/KuroCat-v5.2.3-win7-x64-portable.zip",
             ]
         );
     }
@@ -2978,9 +2978,9 @@ mod tests {
                 "currentVersion": "5.2.2",
                 "latestVersion": "5.2.3",
                 "hasUpdate": true,
-                "releaseUrl": "https://kurocat.org/",
-                "assetName": "KuroCat-5.2.3-x64-setup.exe",
-                "downloadUrl": "https://kurocat.org/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "releaseUrl": "https://panda9589.github.io/wanzai-pet/",
+                "assetName": "WanZai-5.2.3-x64-setup.exe",
+                "downloadUrl": "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
                 "assetSha256": null,
                 "assetSize": null,
                 "installKind": "windows-nsis",
@@ -2992,9 +2992,9 @@ mod tests {
         assert_eq!(
             urls,
             vec![
-                "https://kurocat.org/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://cnb.cool/kurocat/KuroCat/-/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://github.com/qianyiai/KuroCat/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://panda9589.github.io/wanzai-pet/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://github.com/panda9589/wanzai-pet/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
             ]
         );
         assert_eq!(describe_mirror_label(&urls[0]), "官方主线路");
@@ -3048,7 +3048,7 @@ mod tests {
             .expect("CNB release URL should be present");
 
         // 2. Simulate dead primary (127.0.0.1:1) -> automatic failover to live CNB + SHA-256 verify
-        let dest = std::env::temp_dir().join("kurocat-test-cnb-failover.exe");
+        let dest = std::env::temp_dir().join("wanzai-test-cnb-failover.exe");
         let _ = std::fs::remove_file(&dest);
         let candidates = vec![
             "https://127.0.0.1:1/unreachable-primary.exe".to_string(),

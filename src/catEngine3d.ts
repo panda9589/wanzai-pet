@@ -503,7 +503,7 @@ function makeBlushTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Analytical anti-aliased GLSL eye shader reproducing original KuroCat's signature eyes:
+ * Analytical anti-aliased GLSL eye shader reproducing original WanZai's signature eyes:
  * - Luminous lemon-chartreuse almond-oval with subtle cheeky outward tilt (±0.10 rad)
  * - Clean calm Black Cat stare (no distracting permanent dots), popping starlight catchlights in Curious mode
  * - Zero-seam slanted grumpy upper eyelid clip revealing real 3D shaded fur/mask underneath
@@ -583,7 +583,7 @@ function createEyeShaderMaterial(side: -1 | 1): THREE.ShaderMaterial {
       varying vec2 vEye;
 
       void main() {
-        // Apply KuroCat's subtle cheeky outward eye tilt
+        // Apply WanZai's subtle cheeky outward eye tilt
         float ct = cos(uTilt);
         float st = sin(uTilt);
         vec2 rotEye = vec2(vEye.x * ct - vEye.y * st, vEye.x * st + vEye.y * ct);
@@ -779,7 +779,7 @@ function createEyeShaderMaterial(side: -1 | 1): THREE.ShaderMaterial {
 
 /**
  * Lightweight studio-lit plastic / plush / brushed-metal shader for 3D gaming headphones.
- * Matches KuroCat's volumetric fur key light in `3d` mode and switches cleanly to flat cel colors in `3d-flat`.
+ * Matches WanZai's volumetric fur key light in `3d` mode and switches cleanly to flat cel colors in `3d-flat`.
  */
 function createHeadsetMaterial(
   hexColor: string,
@@ -836,7 +836,7 @@ function createHeadsetMaterial(
 
 /**
  * Satin laminated foil / creamy puree 3D material sampling a crisp procedural CanvasTexture
- * under the exact same studio key light as KuroCat's volumetric fur.
+ * under the exact same studio key light as WanZai's volumetric fur.
  */
 function createTexturedTreatMaterial(
   tex: THREE.CanvasTexture,
@@ -1382,7 +1382,7 @@ function createResilientWebGLRenderer(canvas: HTMLCanvasElement): THREE.WebGLRen
         // Ignore restricted GL parameter reads
       }
       console.info(
-        `[KuroCat-3D] initialized: api=${attempt.api} aa=${attempt.antialias} rev=${THREE.REVISION} version=${glVer} renderer=${glRen}`,
+        `[WanZai-3D] initialized: api=${attempt.api} aa=${attempt.antialias} rev=${THREE.REVISION} version=${glVer} renderer=${glRen}`,
       );
       return renderer;
     } catch (err) {
@@ -1394,11 +1394,11 @@ function createResilientWebGLRenderer(canvas: HTMLCanvasElement): THREE.WebGLRen
 }
 
 /**
- * Original KuroCat 3D Engine:
- * Sculpted directly from KuroCat's iconic continuous BODY_SLICES mochi-pear silhouette
+ * Original WanZai 3D Engine:
+ * Sculpted directly from WanZai's iconic continuous BODY_SLICES mochi-pear silhouette
  * (NO KeyCat white sticker rim, NO bobblehead neck seam, NO tall KeyCat ears, NO wired mouse).
  */
-export class KuroCatEngine3D {
+export class WanZaiEngine3D {
   public showKeyBubbles = true;
   public privacyMode = false;
 
@@ -1583,7 +1583,7 @@ export class KuroCatEngine3D {
   }> = [];
   private readonly tailLimb: SimpleLimb3D;
   private readonly tailCurve: THREE.CatmullRomCurve3;
-  // Sleek graceful KuroCat tail curving smoothly out to the right & gently curling up at tip
+  // Sleek graceful WanZai tail curving smoothly out to the right & gently curling up at tip
   private readonly tailRestPts = [
     new THREE.Vector3(0.56, 0.24, -0.14),
     new THREE.Vector3(0.84, 0.16, -0.18),
@@ -1669,7 +1669,7 @@ export class KuroCatEngine3D {
   private readonly sPeek = new Spring1D(0, 4.4, 0.72);
   private readonly sPeekHover = new Spring1D(0, 5.8, 0.74);
 
-  // Turntable 360° orbit camera springs (0 = iconic KuroCat elevated front angle)
+  // Turntable 360° orbit camera springs (0 = iconic WanZai elevated front angle)
   private orbitAzimuthTarget = 0;
   private orbitElevTarget = 24.5;
   private readonly sOrbitAz = new Spring1D(0, 4.2, 0.86);
@@ -2063,7 +2063,7 @@ export class KuroCatEngine3D {
     this.desk.setGamepadHome(this.homePos.x, this.homePos.z + 0.98);
     this.pawMat = this.furSystem.createMaterial('PAW');
 
-    // 1) Original KuroCat Continuous One-Piece Mochi-Pear Silhouette (exact BODY_SLICES proportions!)
+    // 1) Original WanZai Continuous One-Piece Mochi-Pear Silhouette (exact BODY_SLICES proportions!)
     this.catRoot.position.copy(this.homePos);
     this.catRoot.scale.setScalar(0.90);
     this.scene.add(this.catRoot);
@@ -2083,7 +2083,7 @@ export class KuroCatEngine3D {
     this.catShadow.position.set(0, 0.003, 0.02);
     this.catRoot.add(this.catShadow);
 
-    // Exact measured KuroCat BODY_SLICES (forehead 49 -> cheeks 60 -> plush neck 52 -> chest 62 -> belly 70 -> thighs 73 -> base 46)
+    // Exact measured WanZai BODY_SLICES (forehead 49 -> cheeks 60 -> plush neck 52 -> chest 62 -> belly 70 -> thighs 73 -> base 46)
     const bodyCurve = new THREE.CatmullRomCurve3(
       [
         [0.0, 0.0],
@@ -2139,7 +2139,7 @@ export class KuroCatEngine3D {
       this.hindPaws.push({ mesh: hp, baseX: bx, baseY: by, baseZ: bz });
     }
 
-    // 3) Optional 3D Collar + Swinging Gold Bell (off by default to stay 100% pure original KuroCat!)
+    // 3) Optional 3D Collar + Swinging Gold Bell (off by default to stay 100% pure original WanZai!)
     this.collarR = this.radiusAtY(this.collarY);
     const COLLAR_LIFT = 0.055;
     this.collarMat = withTowardEye(
@@ -2200,7 +2200,7 @@ export class KuroCatEngine3D {
     this.headMount.position.set(0, HEAD_CY, 0);
     this.catRoot.add(this.headMount);
 
-    // 5) Compact Rounded KuroCat 3D Ears (snug, slightly upright triangular cat tips; dynamically reshaped per earShape!)
+    // 5) Compact Rounded WanZai 3D Ears (snug, slightly upright triangular cat tips; dynamically reshaped per earShape!)
     this.earGeo = this.buildEarGeometry('cat');
     for (const s of [-1, 1] as const) {
       const g = new THREE.Group();
@@ -2228,10 +2228,10 @@ export class KuroCatEngine3D {
     this.catRoot.add(this.neckRuffMesh);
     this.petMeshes.push(this.neckRuffMesh);
 
-    // 6) Curved Surface-Conforming KuroCat Eyes + Petting Lazy Slits + Closed Sleep Arcs + Soft Blush
+    // 6) Curved Surface-Conforming WanZai Eyes + Petting Lazy Slits + Closed Sleep Arcs + Soft Blush
     for (const s of [-1, 1] as const) {
       const lx = s * 0.232;
-      const ly = 0.105; // headMount local -> world y = 1.665 (exact KuroCat eye line!)
+      const ly = 0.105; // headMount local -> world y = 1.665 (exact WanZai eye line!)
 
       const eyeGeo = this.makeCurvedFacePatchGeo(lx, ly, EYE_MAX_RX, EYE_MAX_RY, 0.024, 20);
       const eyeMat = createEyeShaderMaterial(s);
@@ -2250,7 +2250,7 @@ export class KuroCatEngine3D {
       );
       closedArc.mesh.visible = false;
 
-      // Original KuroCat sleek thin lazy-slanted horizontal squint slits when petting!
+      // Original WanZai sleek thin lazy-slanted horizontal squint slits when petting!
       const squintSlit = new TaperTube3D(18, 6, this.squintMat, 14);
       squintSlit.update(
         (t, out) => {
@@ -2294,7 +2294,7 @@ export class KuroCatEngine3D {
       });
     }
 
-    // 7) Dainty Short KuroCat Cheek Whiskers + Optional Sculpted Eyebrows (1 static draw call each!)
+    // 7) Dainty Short WanZai Cheek Whiskers + Optional Sculpted Eyebrows (1 static draw call each!)
     this.whiskerMesh = new THREE.Mesh(this.buildWhiskersGeometry(), this.whiskerMat);
     this.whiskerMesh.renderOrder = 12;
     this.eyebrowMesh = new THREE.Mesh(new THREE.BufferGeometry(), this.eyebrowMat);
@@ -2465,7 +2465,7 @@ export class KuroCatEngine3D {
     // 8b) Sculpted 3D Gaming Headset (auto-equipped on PC game detection or manual toggle!)
     this.buildGamingHeadset();
 
-    // 9) Graceful Tapered 3D KuroCat Tail (ZERO white border!)
+    // 9) Graceful Tapered 3D WanZai Tail (ZERO white border!)
     this.tailCurve = new THREE.CatmullRomCurve3(
       this.tailRestPts.map((q) => q.clone()),
       false,
@@ -2482,7 +2482,7 @@ export class KuroCatEngine3D {
     });
     this.tailHitMeshes.push(this.tailLimb.fill.mesh, ...this.tailLimb.caps);
 
-    // 10) Sleek Unified KuroCat Arms + Soft Sculpted Plush Paws (tuck neatly onto front belly when idle!)
+    // 10) Sleek Unified WanZai Arms + Soft Sculpted Plush Paws (tuck neatly onto front belly when idle!)
     const singleToeGeo = new THREE.PlaneGeometry(0.024, 0.28);
     singleToeGeo.rotateX(-Math.PI / 2);
     const mergedToesGeo = mergeStaticGeometries([
@@ -2574,7 +2574,7 @@ export class KuroCatEngine3D {
    * Builds sculpted over-ear gaming headphones on `headMount`:
    * - Arched padded headband curves cleanly behind the cat's ears (zero ear clipping!)
    * - Plush memory-foam cushions hug the chubby cheeks with brushed-titanium yokes
-   * - Luminous KuroCat-lime / cyan-RGB breathing LED rings + curved boom microphone
+   * - Luminous WanZai-lime / cyan-RGB breathing LED rings + curved boom microphone
    */
   private buildGamingHeadset(): void {
     const shellMat = createHeadsetMaterial('#242934', 0.28, 0.28, '#8da4c9');
@@ -2754,7 +2754,7 @@ export class KuroCatEngine3D {
     return g;
   }
 
-  /** Exact piecewise-linear radius of our continuous KuroCat Lathe profile at body-local height y ∈ [0, BODY_H]. */
+  /** Exact piecewise-linear radius of our continuous WanZai Lathe profile at body-local height y ∈ [0, BODY_H]. */
   private radiusAtY(y: number): number {
     const cy = clamp(y, 0, BODY_H);
     const pts = this.outlineSamplePts;
@@ -4621,7 +4621,7 @@ export class KuroCatEngine3D {
       })
       .catch((err) => {
         this.customAdapterLoading.delete(id);
-        console.warn('[KuroCat-3D] failed to lazy-load custom character adapter:', id, err);
+        console.warn('[WanZai-3D] failed to lazy-load custom character adapter:', id, err);
       });
   }
 
@@ -4716,7 +4716,7 @@ export class KuroCatEngine3D {
         }
       })
       .catch((err) => {
-        console.warn('[KuroCat-3D] failed to lazy-load Plaza 3D character:', spec.id, err);
+        console.warn('[WanZai-3D] failed to lazy-load Plaza 3D character:', spec.id, err);
       });
   }
 
@@ -6399,7 +6399,7 @@ export class KuroCatEngine3D {
     const k = this.desk.resolveKey(vk);
     if (!k) return;
     if (fromDirectClick && !repeat) {
-      // User clicked a key directly on KuroCat's desktop keyboard: free the left paw from the mouse
+      // User clicked a key directly on WanZai's desktop keyboard: free the left paw from the mouse
       // so both paws and tail animate naturally just like real typing.
       this.lastMouse = -100;
       this.leftMouseDown = false;
@@ -8863,7 +8863,7 @@ export class KuroCatEngine3D {
         treatSniff;
     }
 
-    // 5b) Smooth drop-on gaming headset animation + reactive KuroCat-lime/cyan RGB earcup glow!
+    // 5b) Smooth drop-on gaming headset animation + reactive WanZai-lime/cyan RGB earcup glow!
     const hsVal = clamp(this.sHeadset.step(this.headsetOn ? 1 : 0, dt), 0, 1.18);
     if (hsVal > 0.015) {
       this.headsetGroup.visible = true;
@@ -8873,7 +8873,7 @@ export class KuroCatEngine3D {
       this.headsetGroup.position.set(0, dropOffset, 0);
       this.headsetGroup.scale.setScalar(sc);
       const rgbMix = 0.5 + 0.5 * Math.sin(t * 2.3 + this.excite * 2.0);
-      // Smoothly breathe between KuroCat neon-lime (#d4f53d) and electric gaming cyan (#3df2e8)
+      // Smoothly breathe between WanZai neon-lime (#d4f53d) and electric gaming cyan (#3df2e8)
       const pulse = 0.88 + 0.12 * Math.sin(t * 5.2) + this.excite * 0.16;
       const r = clamp(mix(0.83, 0.24, rgbMix * 0.58) * pulse, 0, 1);
       const g = clamp(mix(0.96, 0.95, rgbMix * 0.58) * pulse, 0, 1);
@@ -8948,7 +8948,7 @@ export class KuroCatEngine3D {
       }
     }
 
-    // 7) Iconic KuroCat Eyes: open / curious / scruff wide / boop cross-eye / dizzy spirals / grumpy / happy arcs / petting lazy slits / sleep arcs
+    // 7) Iconic WanZai Eyes: open / curious / scruff wide / boop cross-eye / dizzy spirals / grumpy / happy arcs / petting lazy slits / sleep arcs
     if ((curiousNow || scruffWanted || boopActive || dizzyActive) && t > this.nextBlink - 0.25) this.nextBlink = t + 0.65;
     let blinkClose = 0;
     if (t >= this.nextBlink) {
@@ -9101,7 +9101,7 @@ export class KuroCatEngine3D {
       }
     }
 
-    // 8) Graceful 3D KuroCat Tail (sway, sleep curl, stretch high curve, scruff dangle, tail poke recoil, tail key patting, 3-beat grumpy desk-thump)
+    // 8) Graceful 3D WanZai Tail (sway, sleep curl, stretch high curve, scruff dangle, tail poke recoil, tail key patting, 3-beat grumpy desk-thump)
     let targetThumpLift = 0;
     let targetThumpLash = 0;
     if (cross > 0.08 && this.tailTap.reach < 0.25) {
@@ -9241,7 +9241,7 @@ export class KuroCatEngine3D {
       );
     }
 
-    // 9) Sleek Unified KuroCat Arms + Cozy Tucked Idle Belly Paws + Privacy Eye-Cover / Gamepad / Scruff / Edge-Peek Grip / Groom / Stretch / Knead!
+    // 9) Sleek Unified WanZai Arms + Cozy Tucked Idle Belly Paws + Privacy Eye-Cover / Gamepad / Scruff / Edge-Peek Grip / Groom / Stretch / Knead!
     this.headMount.updateMatrixWorld(false);
     const privacyCover = smoothstep(0.05, 0.92, this.privacyClose) * peekCalm;
     const updatePaw = (paw: PawTrack3D, isLeft: boolean) => {

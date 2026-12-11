@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { KuroCatEngine3D } from './catEngine3d';
+import type { WanZaiEngine3D } from './catEngine3d';
 import { isNonCatBreedId } from './catSkins';
 import type { Character3DAdapter, Character3DFishingState } from './customCharacterTypes';
 import { TaperTube3D, clamp, mix, smoothstep } from './keyboard3d';
@@ -59,7 +59,7 @@ import {
   drawCatchMiniIcon,
   type CatchModelsBundle,
 } from './fishingCatches3d';
-import kurocatSailIconUrl from './assets/kurocat-sail-icon.webp';
+import wanzaiSailIconUrl from './assets/wanzai-sail-icon.webp';
 
 // =============================================================================
 // 1. PUBLIC TYPES & LIGHTWEIGHT PERSISTENCE / KEYSTROKE HELPERS
@@ -789,10 +789,10 @@ class FishingAudio {
 }
 
 // =============================================================================
-// 4. REAL KUROCAT ENGINE 3D TYPED INTERNAL BRIDGE (Zero Extra WebGL Context!)
+// 4. REAL WANZAI ENGINE 3D TYPED INTERNAL BRIDGE (Zero Extra WebGL Context!)
 // =============================================================================
 
-interface KuroCat3DInternals {
+interface WanZai3DInternals {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   renderer: THREE.WebGLRenderer;
@@ -848,7 +848,7 @@ interface KuroCat3DInternals {
 }
 
 // =============================================================================
-// 5. 3D FISHING WORLD BUILDER (Mounted Directly into KuroCatEngine3D's Scene)
+// 5. 3D FISHING WORLD BUILDER (Mounted Directly into WanZaiEngine3D's Scene)
 // =============================================================================
 
 interface RippleSlot {
@@ -1019,7 +1019,7 @@ class FishingWorld3D {
     this.scene = scene;
     this.headMount = headMount;
 
-    // Warm studio lighting rig for Standard fishing props (KuroCat FurShader ignores Three lights)
+    // Warm studio lighting rig for Standard fishing props (WanZai FurShader ignores Three lights)
     const hemi = new THREE.HemisphereLight('#e8f4ff', '#3a2d24', 1.18);
     const key = new THREE.DirectionalLight('#fff5e4', 1.45);
     key.position.set(3.2, 6.5, 4.8);
@@ -1485,7 +1485,7 @@ class FishingWorld3D {
     mastGroup.add(mastPole, mastTip, boomSpar);
 
     // Billowing wind-filled triangular canvas mainsail extending LEFT from the mast (zero overlap with cat ears/hat!)
-    // Use planar world-aspect UVs (382×502 matches sailW/sailH = 0.96/1.26) so the KuroCat App Icon & nautical stripes
+    // Use planar world-aspect UVs (382×502 matches sailW/sailH = 0.96/1.26) so the WanZai App Icon & nautical stripes
     // render razor-sharp with 1:1 true square aspect ratio (zero stretching or vertex-color blur!).
     const sailGeo = new THREE.PlaneGeometry(sailW, sailH, 14, 16);
     const sPos = sailGeo.getAttribute('position');
@@ -1543,7 +1543,7 @@ class FishingWorld3D {
       sCtx.fillStyle = '#1e3a5f';
       sCtx.fillRect(0, 466, texW, 12);
 
-      // Bold, oversized official KuroCat App Icon centered in the wide white sail belly (zero edge clipping!)
+      // Bold, oversized official WanZai App Icon centered in the wide white sail belly (zero edge clipping!)
       if (iconImg && iconImg.complete && iconImg.naturalWidth > 0) {
         const iconSize = 212;
         const ix = 375 - iconSize;
@@ -1606,7 +1606,7 @@ class FishingWorld3D {
         iconImg.onload = null;
         this.sailIconImg = null;
       };
-      iconImg.src = kurocatSailIconUrl;
+      iconImg.src = wanzaiSailIconUrl;
       if (iconImg.complete && iconImg.naturalWidth > 0) {
         paintSailCanvas(iconImg);
         sailTex.needsUpdate = true;
@@ -2144,7 +2144,7 @@ class FishingWorld3D {
       }
       this.corkHandle.quaternion.setFromUnitVectors(this.vUp, this.vTangent);
 
-      // Mount spinning reel drum on KuroCat's ANATOMICAL RIGHT side (-X), angled 3/4 toward front camera
+      // Mount spinning reel drum on WanZai's ANATOMICAL RIGHT side (-X), angled 3/4 toward front camera
       const reelYaw = Math.atan2(dir.x, dir.z) - Math.PI + (compactGrip ? 0.16 : 0.68);
       const axisX = Math.cos(reelYaw);
       const axisZ = -Math.sin(reelYaw);
@@ -2465,7 +2465,7 @@ class FishingWorld3D {
 // 6. FALLBACK SCOPED CSS FOR COMPACT TOP BAR & CROWN CHOICE BAR
 // =============================================================================
 
-const FISHING_STYLE_ID = 'kurocat-fishing-desktop-style';
+const FISHING_STYLE_ID = 'wanzai-fishing-desktop-style';
 
 function ensureFishingOverlayStyles(): void {
   if (typeof document === 'undefined' || document.getElementById(FISHING_STYLE_ID)) return;
@@ -2786,8 +2786,8 @@ function fitTextEllipsis(c: CanvasRenderingContext2D, text: string, maxWidth: nu
 // =============================================================================
 
 export class DesktopFishingController {
-  private readonly engine3d: KuroCatEngine3D;
-  private readonly intern: KuroCat3DInternals;
+  private readonly engine3d: WanZaiEngine3D;
+  private readonly intern: WanZai3DInternals;
   private readonly hudCanvas: HTMLCanvasElement;
   private readonly hudCtx: CanvasRenderingContext2D;
   private readonly topBarEl: HTMLElement;
@@ -2985,7 +2985,7 @@ export class DesktopFishingController {
   private pointerDeferredJig = false;
 
   constructor(
-    engine3d: KuroCatEngine3D,
+    engine3d: WanZaiEngine3D,
     hudCanvas: HTMLCanvasElement,
     topBarEl: HTMLElement,
     crownChoiceEl: HTMLElement,
@@ -2993,7 +2993,7 @@ export class DesktopFishingController {
     callbacks: DesktopFishingCallbacks,
   ) {
     this.engine3d = engine3d;
-    this.intern = engine3d as unknown as KuroCat3DInternals;
+    this.intern = engine3d as unknown as WanZai3DInternals;
     this.hudCanvas = hudCanvas;
     const ctx = hudCanvas.getContext('2d');
     if (!ctx) {
@@ -3256,7 +3256,7 @@ export class DesktopFishingController {
     this.world3d.fishGroup.visible = false;
     this.world3d.setRodAndLineVisible(false);
 
-    // Restore KuroCatEngine3D desk, cat pose, eyes & camera framing verbatim
+    // Restore WanZaiEngine3D desk, cat pose, eyes & camera framing verbatim
     if (this.intern.activeCustomAdapter?.updateFishingPose) {
       this.fishingAdapterState.active = false;
       this.fishingAdapterState.privacyAmt = 0;
@@ -3632,7 +3632,7 @@ export class DesktopFishingController {
   }
 
   /**
-   * Called by KuroCatEngine3D's render hook RIGHT AFTER `intern.update(dt)` and RIGHT BEFORE `renderer.render(...)`.
+   * Called by WanZaiEngine3D's render hook RIGHT AFTER `intern.update(dt)` and RIGHT BEFORE `renderer.render(...)`.
    * Zero duplicate `requestAnimationFrame` loop!
    */
   public stepFrame(dt: number): void {
@@ -3642,7 +3642,7 @@ export class DesktopFishingController {
     const privacyActive = this.isPrivacyActive();
     const treatActive = this.isTreatActive();
 
-    // Keep KuroCatEngine3D awake & running at smooth active pacing while fishing
+    // Keep WanZaiEngine3D awake & running at smooth active pacing while fishing
     this.intern.lastInput = this.intern.elapsed;
 
     // Strictly incremental phase accumulators (ZERO `Math.sin(t * dynamicFreq)`)
@@ -3703,7 +3703,7 @@ export class DesktopFishingController {
     }
 
     // Privacy Mode OR Native 3D Treat Feeding:
-    // Hide rod/line/catch and leave KuroCat's real eye-covering privacy pose (or treat pose) 100% untouched!
+    // Hide rod/line/catch and leave WanZai's real eye-covering privacy pose (or treat pose) 100% untouched!
     if (privacyActive || treatActive) {
       if (privacyActive) {
         this.holding = false;
@@ -3862,7 +3862,7 @@ export class DesktopFishingController {
       this.world3d.fishGroup.visible = true;
     }
 
-    // 2) Override Real 3D KuroCat Body Deformation, Head Look & Tail Energy
+    // 2) Override Real 3D WanZai Body Deformation, Head Look & Tail Energy
     const caughtHop =
       this.phase === 'caught' ? Math.abs(Math.sin(this.phaseTime * 7.2)) * 0.08 : 0;
     this.intern.bend.x = this.catLeanX;
@@ -4057,7 +4057,7 @@ export class DesktopFishingController {
       }
     }
 
-    // 6) Position Real 3D KuroCat Arms:
+    // 6) Position Real 3D WanZai Arms:
     // Caught phase: both paws snugly cradle/hug the left & right flanks of the caught item!
     // Active fishing: arm.s < 0 cranks the revolving 3D reel knob; arm.s > 0 grips the cork rod handle.
     const shake = this.phase === 'reeling' ? Math.sin(this.strugglePhase) * 0.028 : 0;
@@ -4245,7 +4245,7 @@ export class DesktopFishingController {
     const showCrown = !isNonCat && this.crownUnlocked && this.wearCrown;
     const hasCustomHat = !isNonCat && Boolean(this.callbacks.hasCustomHeadAccessory?.());
     this.world3d.hatGroup.visible = this.active && !isNonCat && !showCrown && !hasCustomHat;
-    // Avoid Z-fighting if KuroCatEngine3D itself renders the permanent crown on headMount
+    // Avoid Z-fighting if WanZaiEngine3D itself renders the permanent crown on headMount
     this.world3d.setFallbackCrownVisible(this.active && showCrown && !this.engineManagesCrown());
   }
 
@@ -5912,7 +5912,7 @@ export class DesktopFishingController {
     this.topTestBiteBtnEl = null;
     this.testPickerOpen = false;
     if (FISHING_TEST_PICKER_ENABLED) {
-      const saved = window.sessionStorage.getItem('kurocat_fishing_test_target');
+      const saved = window.sessionStorage.getItem('wanzai_fishing_test_target');
       if (saved === 'drumstick' || saved === 'salmon' || saved === 'lobster' || saved === 'crown') {
         this.testTargetFishId = saved;
       }
@@ -5987,8 +5987,8 @@ export class DesktopFishingController {
   private setTestTargetFish(id: FishingCatchId | null): void {
     this.testTargetFishId = id;
     try {
-      if (id) window.sessionStorage.setItem('kurocat_fishing_test_target', id);
-      else window.sessionStorage.removeItem('kurocat_fishing_test_target');
+      if (id) window.sessionStorage.setItem('wanzai_fishing_test_target', id);
+      else window.sessionStorage.removeItem('wanzai_fishing_test_target');
     } catch {
       // ignore storage errors
     }
@@ -6205,7 +6205,7 @@ export class DesktopFishingController {
   private readonly onCanvasPointerDown = (e: PointerEvent): void => {
     if (!this.active) return;
     if (this.testPickerOpen) this.closeTestPickerMenu();
-    // CRITICAL: Never intercept right-click (e.button === 2) so KuroCat's context menu always opens!
+    // CRITICAL: Never intercept right-click (e.button === 2) so WanZai's context menu always opens!
     if (e.button === 2) return;
     if (this.isPrivacyActive() || this.isTreatActive()) return;
 

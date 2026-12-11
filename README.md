@@ -49,9 +49,9 @@
 
 形象不走参数化猫咪，走 KuroCat 的 **`sprite_2d` 打开式皮肤**通道，一个皮肤包 = 一张 JSON。
 
-- 包文件：[`skin-pack/wanzai.json`](skin-pack/wanzai.json)，`kind: kurocat_skin_package`、`characterKind: sprite_2d`、`shortCode: WZ2D-0001`
-- 图层（全部 512×512 同画布，像素级对齐）：`base` 身体 · `tail` 尾巴 · `leftPaw`/`rightPaw` 左右手 · `eyes` 眼珠 · `leftPawMouse` 抓鼠标的手 · `blink` 眨眼 · `happy` 大笑 · `sleep` 睡颜
-- 动起来的部分：尾巴按 `sin` 摆动；左右手以肩点为轴 `restDeg → tapDeg` 摆动（敲键盘时左右手分别落键）；鼠标按住时换成专门的握鼠标手型；眼珠按视线偏移量朝光标方向滑动（`lookX/lookY * 0.02`）；`blink`/`happy`/`sleep` 由引擎按 `blinkProgress`/`petEnergy`/`sleepAmount` 自动切换；整只还有呼吸、点头、被点击的挤压回弹
+- 包文件：[`skin-pack/wanzai.json`](skin-pack/wanzai.json)，`kind: wanzai_skin_package`（这个字符串是导入时的白名单，和代码里 `ingest_dropin_packs` 的校验必须一致，改一边就会静默不导入）、`characterKind: sprite_2d`、`shortCode: WZ2D-0001`
+- 图层（全部 512×512 同画布，像素级对齐）：`base` 身体 · `tail` 尾巴 · `leftPaw`/`rightPaw` 左右手 · `eyes` 眼珠 · `leftPawMouse` 抓鼠标的手 · `blink` 眨眼 · `happy` 大笑 · `sleep` 睡颜 · `privacy` 遮光眼罩
+- 动起来的部分：尾巴按 `sin` 摆动；左右手以肩点为轴 `restDeg → tapDeg` 摆动（敲键盘时左右手分别落键）；鼠标按住时换成专门的握鼠标手型；眼珠按视线偏移量朝光标方向滑动（`lookX/lookY * 0.02`）；`blink`/`happy`/`sleep` 由引擎按 `blinkProgress`/`petEnergy`/`sleepAmount` 自动切换；`privacy` 在密码框/支付页触发——顽崽把眼罩往下一拉，“我不看你密码”；整只还有呼吸、点头、被点击的挤压回弹
 - 安装方式：把 JSON 丢进 `%APPDATA%\wanzai-pet\dropin-packs\`，重启应用自动导入（`activateOnImport: true` 会同时把品种切成 `wanzai-2d`），导入后文件被改名为 `.json.imported`，不会重复覆盖
 - 生成流水线（四步，都可重跑）：
   1. `scripts/split-wanzai-layers.py` —— 从“手臂/尾巴与身体留缝”的拆件图里做连通域分割，分出 base/左右手/尾巴；自动把手往躯干方向平移到重叠几像素（原始留缝是分割需要，直接上屏会看着脱臼）；输出 `layers.json` 记录旋转轴心

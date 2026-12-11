@@ -17,7 +17,7 @@ const BUILTIN_CAT_IDS: &[&str] = &[
 ];
 
 fn default_plaza_base_url() -> String {
-    "https://kurocat.org/skins".to_string()
+    "https://panda9589.github.io/wanzai-pet/skins".to_string()
 }
 
 fn default_dims() -> Vec<String> {
@@ -1144,7 +1144,7 @@ fn known_accessory_label(id: &str) -> String {
         "round-glasses" => "学霸金丝圆框眼镜",
         "heart-blush" => "星光爱心腮红贴",
         "red-bowtie" => "绅士丝绒蝴蝶领结",
-        "headset" => "KuroCat 霓虹电竞耳机",
+        "headset" => "WanZai 霓虹电竞耳机",
         other => other,
     }
     .to_string()
@@ -1643,7 +1643,7 @@ pub fn ingest_dropin_packs(
         let Some(obj) = payload.as_object() else {
             continue;
         };
-        if obj.get("kind").and_then(|v| v.as_str()) != Some("kurocat_skin_package") {
+        if obj.get("kind").and_then(|v| v.as_str()) != Some("wanzai_skin_package") {
             continue;
         }
         let activate_on_import = obj
@@ -1687,7 +1687,7 @@ pub fn ingest_dropin_packs(
                 }
             }
             Err(err) => {
-                eprintln!("[KuroCat] dropin pack import skipped ({:?}): {}", path, err);
+                eprintln!("[WanZai] dropin pack import skipped ({:?}): {}", path, err);
             }
         }
     }

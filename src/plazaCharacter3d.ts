@@ -444,7 +444,7 @@ export class PlazaProcedural3DAdapter implements Character3DAdapter {
     this.tailPhase = (this.tailPhase + dt * tailFreq) % (Math.PI * 2);
     this.boopBounce = Math.max(0, this.boopBounce - dt * 3.8);
 
-    // Follow KuroCat's world root (scruff drag, edge-peek, desk placement)
+    // Follow WanZai's world root (scruff drag, edge-peek, desk placement)
     this.root.position.copy(state.rootPos);
     this.root.rotation.copy(state.rootRot);
     this.root.scale.setScalar(state.rootScale);
@@ -640,7 +640,7 @@ export class PlazaProcedural3DAdapter implements Character3DAdapter {
 
 /**
  * Desktop Three.js adapter for Skin Plaza `kind: "glb_3d"` characters.
- * Auto-scales & grounds arbitrary uploaded GLB models into KuroCat's 3D desk space,
+ * Auto-scales & grounds arbitrary uploaded GLB models into WanZai's 3D desk space,
  * wires MeshoptDecoder + scoped anime lighting + analytic 2-bone arm IK for real mouse grip & typing.
  */
 export class PlazaGlb3DAdapter implements Character3DAdapter {
@@ -724,7 +724,7 @@ export class PlazaGlb3DAdapter implements Character3DAdapter {
 
       const scene = gltf.scene;
 
-      // Normalize scale & grounding to KuroCat's 3D silhouette (~1.68 units tall standing at y = 0)
+      // Normalize scale & grounding to WanZai's 3D silhouette (~1.68 units tall standing at y = 0)
       scene.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(scene);
       const size = new THREE.Vector3();
@@ -760,7 +760,7 @@ export class PlazaGlb3DAdapter implements Character3DAdapter {
       this.lights.setEnabled(this.visible);
       onLoaded?.();
     } catch (err) {
-      console.warn('[KuroCat-3D] failed to load Plaza GLB character:', this.id, err);
+      console.warn('[WanZai-3D] failed to load Plaza GLB character:', this.id, err);
     }
   }
 

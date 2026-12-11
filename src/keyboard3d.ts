@@ -766,7 +766,7 @@ function createInstancedKeyTopMaterial(atlasTex: THREE.CanvasTexture): THREE.Sha
 }
 
 /**
- * KuroCat's iconic clean desktop gear in real 3D:
+ * WanZai's iconic clean desktop gear in real 3D:
  * - Slightly canted matte-charcoal mechanical keyboard rendered with 2 InstancedMeshes + 1 Texture Atlas
  * - Cordless oval split-plate L/R mini mouse with engraved L/R & dual-color highlight
  */
@@ -830,7 +830,7 @@ export class KeyboardAndMouse3D {
   private readonly hitPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   private readonly hitPt = new THREE.Vector3();
 
-  // Cordless 3D KuroCat Mini Mouse (Classic oval + Minimalist Critter Form B)
+  // Cordless 3D WanZai Mini Mouse (Classic oval + Minimalist Critter Form B)
   private readonly mouseShape = new THREE.Group();
   private readonly classicMouseRoot = new THREE.Group();
   private readonly critterMouseRoot = new THREE.Group();
@@ -882,7 +882,7 @@ export class KeyboardAndMouse3D {
   private readonly tabletPadD = 0.36;
   private readonly tabletThickness = 0.032;
 
-  // Sculpted 3D KuroCat Pro Gamepad (Plan A: flat-on-desk oversized Pro Controller, cat-facing + 3-limb targets)
+  // Sculpted 3D WanZai Pro Gamepad (Plan A: flat-on-desk oversized Pro Controller, cat-facing + 3-limb targets)
   private gamepadActive = false;
   private readonly gamepadGroup = new THREE.Group();
   private readonly gamepadBody = new THREE.Group();
@@ -982,12 +982,12 @@ export class KeyboardAndMouse3D {
       depthTest: false,
     });
 
-    // Subtle playful KuroCat keyboard tilt matching original catEngine.ts
+    // Subtle playful WanZai keyboard tilt matching original catEngine.ts
     this.boardGroup.position.set(0.24, 0.015, 1.08);
     this.boardGroup.rotation.set(0.06, -0.042, 0);
     this.deskGroup.add(this.boardGroup);
 
-    // Build Cordless KuroCat Oval Split-Plate Mini Mouse
+    // Build Cordless WanZai Oval Split-Plate Mini Mouse
     this.mouseGroup.position.copy(this.mouseHome);
     this.mouseShape.rotation.y = -0.10;
     this.mouseGroup.add(this.mouseShape);
@@ -1543,7 +1543,7 @@ export class KeyboardAndMouse3D {
     this.tabletGroup.add(tabletShadow, tabletBodyMesh, tabletLed, padOverlayMesh, this.stylusGroup);
     this.deskGroup.add(this.tabletGroup);
 
-    // Build Sculpted 3D KuroCat Pro Gamepad (Plan A: flat-on-desk oversized Pro Controller, cat-facing)
+    // Build Sculpted 3D WanZai Pro Gamepad (Plan A: flat-on-desk oversized Pro Controller, cat-facing)
     this.gamepadGroup.position.copy(this.gamepadHome);
     this.gamepadGroup.visible = false;
 
@@ -1657,7 +1657,7 @@ export class KeyboardAndMouse3D {
     const gpShellMesh = new THREE.Mesh(mergedGpGeo, new THREE.MeshBasicMaterial({ vertexColors: true }));
     this.gamepadRig.add(gpShellMesh);
 
-    // Center glowing KuroCat Home LED + BACK / START mini pills
+    // Center glowing WanZai Home LED + BACK / START mini pills
     const homeLed = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.034, 0.012, 18), this.gpHomeLedMat);
     homeLed.position.set(0, GP_TOP + 0.009, -0.095);
     this.gamepadRig.add(homeLed);
@@ -2040,7 +2040,7 @@ export class KeyboardAndMouse3D {
       leftOut.set(0.36, GP_TOP + 0.075, 0.06).applyMatrix4(this.gamepadRig.matrixWorld);
     }
 
-    // 3) Signature KuroCat Tail (Third Hand!): whips in whenever a 3rd+ simultaneous control fires!
+    // 3) Signature WanZai Tail (Third Hand!): whips in whenever a 3rd+ simultaneous control fires!
     let tailActive = false;
     if ((ltActive || lbActive) && (rightBusyOnFace || leftBusyOnFace)) {
       // Tail slaps screen-RIGHT stacked trigger (LT) or bumper (LB) while paws stay on sticks/ABXY!

@@ -123,7 +123,7 @@ export function resolveDisplayLabel(session: string | undefined, source: string 
 /**
  * Built-in status texts are sent over the wire as fixed Simplified Chinese strings: by the Rust hook
  * parser (mcp.rs), by the generated DeepSeek / OpenCode bridge plugins (including copies already
- * installed on users' machines), and by agents following KuroCat's setup instructions. Treat those
+ * installed on users' machines), and by agents following WanZai's setup instructions. Treat those
  * exact strings as stable IDs and translate them at display time; any other text (custom agent
  * messages, task titles) is shown as-is.
  */

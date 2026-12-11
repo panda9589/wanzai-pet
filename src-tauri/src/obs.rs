@@ -302,7 +302,7 @@ pub fn sync_obs_server(app: &AppHandle, enabled: bool, port: u16) {
     stop_locked(&mut slot);
 
     let Some(token_str) = generate_obs_token() else {
-        eprintln!("[KuroCat OBS] Failed to generate CSPRNG session token; refusing to start server");
+        eprintln!("[WanZai OBS] Failed to generate CSPRNG session token; refusing to start server");
         return;
     };
     let session_token = Arc::new(token_str);
@@ -312,7 +312,7 @@ pub fn sync_obs_server(app: &AppHandle, enabled: bool, port: u16) {
     let app_handle = app.clone();
 
     let Ok(listener) = TcpListener::bind(("127.0.0.1", actual_port)) else {
-        eprintln!("[KuroCat OBS] Failed to bind 127.0.0.1:{}", actual_port);
+        eprintln!("[WanZai OBS] Failed to bind 127.0.0.1:{}", actual_port);
         return;
     };
 

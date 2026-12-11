@@ -2,11 +2,11 @@ import type {
   Fishing2DHook,
   Fishing2DPose,
   Fishing2DRenderContext,
-  KuroCatEngine,
+  WanZaiEngine,
 } from './catEngine';
 import { isNonCatBreedId } from './catSkins';
 import { drawGoldenCrown2D } from './fishing2dCrown';
-import kurocatSailIconUrl from './assets/kurocat-sail-icon.webp';
+import wanzaiSailIconUrl from './assets/wanzai-sail-icon.webp';
 import { onLocaleChange, t } from './i18n';
 
 function traceRoundRectPath(
@@ -67,7 +67,7 @@ function getSailIconImage(): HTMLImageElement | null {
   if (!sharedSailIconImg) {
     const img = new Image();
     img.decoding = 'async';
-    img.src = kurocatSailIconUrl;
+    img.src = wanzaiSailIconUrl;
     sharedSailIconImg = img;
   }
   return sharedSailIconImg.complete && sharedSailIconImg.naturalWidth > 0 ? sharedSailIconImg : null;
@@ -898,7 +898,7 @@ interface BannerState {
 }
 
 export class DesktopFishingController2D implements DesktopFishingLike {
-  private readonly engine: KuroCatEngine;
+  private readonly engine: WanZaiEngine;
   private readonly hudCanvas: HTMLCanvasElement;
   private readonly hudCtx: CanvasRenderingContext2D;
   private readonly topBarEl: HTMLElement;
@@ -961,7 +961,7 @@ export class DesktopFishingController2D implements DesktopFishingLike {
   private rodBend = 0.1;
   private bucketBounce = 0;
 
-  // Responsive scene anchors (updated every frame from real KuroCatEngine layout!)
+  // Responsive scene anchors (updated every frame from real WanZaiEngine layout!)
   private pondCx = 208;
   private pondCy = 354;
   private readonly pondRx = 136;
@@ -1028,7 +1028,7 @@ export class DesktopFishingController2D implements DesktopFishingLike {
   private readonly handleKeyUpBound: (e: KeyboardEvent) => void;
 
   constructor(
-    engine: KuroCatEngine,
+    engine: WanZaiEngine,
     hudCanvas: HTMLCanvasElement,
     topBarEl: HTMLElement,
     crownChoiceEl: HTMLElement,
@@ -2462,7 +2462,7 @@ export class DesktopFishingController2D implements DesktopFishingLike {
       c.fillRect(-82, -27, 86, 5.2);
       c.fillStyle = '#1e3a5f';
       c.fillRect(-82, -21.8, 86, 2.8);
-      // Bold, oversized official KuroCat App Icon cleanly printed on the white mainsail belly!
+      // Bold, oversized official WanZai App Icon cleanly printed on the white mainsail belly!
       const sailIcon = getSailIconImage();
       if (sailIcon) {
         const iSize = 42;
@@ -3894,7 +3894,7 @@ export class DesktopFishingController2D implements DesktopFishingLike {
     this.topTestBiteBtnEl = null;
     this.testPickerOpen = false;
     if (FISHING_TEST_PICKER_ENABLED) {
-      const saved = window.sessionStorage.getItem('kurocat_fishing_test_target');
+      const saved = window.sessionStorage.getItem('wanzai_fishing_test_target');
       if (saved === 'drumstick' || saved === 'salmon' || saved === 'lobster' || saved === 'crown') {
         this.testTargetFishId = saved;
       }
@@ -3968,8 +3968,8 @@ export class DesktopFishingController2D implements DesktopFishingLike {
   private setTestTargetFish(id: FishingCatchId | null): void {
     this.testTargetFishId = id;
     try {
-      if (id) window.sessionStorage.setItem('kurocat_fishing_test_target', id);
-      else window.sessionStorage.removeItem('kurocat_fishing_test_target');
+      if (id) window.sessionStorage.setItem('wanzai_fishing_test_target', id);
+      else window.sessionStorage.removeItem('wanzai_fishing_test_target');
     } catch {
       // ignore storage errors
     }

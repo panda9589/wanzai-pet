@@ -10,7 +10,7 @@ export const WEARABLE_CROWN_CALIBRATION = {
 export interface CatchModelsBundle {
   root: THREE.Group;
   models: Record<FishingCatchId, THREE.Group>;
-  /** Wearable 3D golden crown calibrated to perch cleanly on KuroCat's headMount between the ears. */
+  /** Wearable 3D golden crown calibrated to perch cleanly on WanZai's headMount between the ears. */
   wearableCrown: THREE.Group;
   setActive(id: FishingCatchId): void;
   /**
@@ -929,9 +929,9 @@ interface CrownBuildResult {
 }
 
 /**
- * Self-lit studio shader matching KuroCatEngine3D's light-free Three.js scene
+ * Self-lit studio shader matching WanZaiEngine3D's light-free Three.js scene
  * (WebGL 1.0 + WebGL 2.0 compatible) so the 1% Golden Crown gleams radiantly both
- * inside fishing mode AND when permanently worn on KuroCat's head outside fishing mode.
+ * inside fishing mode AND when permanently worn on WanZai's head outside fishing mode.
  */
 function createCrownStudioMat(opts: {
   color: string;
@@ -1182,7 +1182,7 @@ function buildRoyalCrown3DInternal(scale: number): CrownBuildResult {
 
 /**
  * Public 3D Royal Golden Crown factory.
- * Reusable by `KuroCatEngine3D` so KuroCat can permanently wear the 1% Golden Crown
+ * Reusable by `WanZaiEngine3D` so WanZai can permanently wear the 1% Golden Crown
  * on `headMount` even outside fishing mode.
  */
 export function buildRoyalCrown3D(scale = WEARABLE_CROWN_CALIBRATION.scale): THREE.Group {
@@ -1265,7 +1265,7 @@ export function createCatchModelsBundle(): CatchModelsBundle {
     crown: crown.group,
   };
 
-  // Pre-calibrated wearable crown for KuroCat's headMount (perches cleanly between the two ears)
+  // Pre-calibrated wearable crown for WanZai's headMount (perches cleanly between the two ears)
   const wearableCrown = buildRoyalCrown3D(WEARABLE_CROWN_CALIBRATION.scale);
   wearableCrown.position.set(
     WEARABLE_CROWN_CALIBRATION.position[0],

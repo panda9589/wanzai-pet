@@ -192,7 +192,7 @@ function createStudioTagFaceMat(
 }
 
 /**
- * Lightweight 3D 小鱼干猫牌 (Little Fish Cat Name Tag) mounted directly on KuroCat's catRoot.
+ * Lightweight 3D 小鱼干猫牌 (Little Fish Cat Name Tag) mounted directly on WanZai's catRoot.
  * Scales 100% proportionally in sync whenever the user zooms/scales the cat or resizes the window.
  */
 export class CatNameTag3D {

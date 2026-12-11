@@ -306,7 +306,7 @@ const TAIL_PAT_WINDUP_GAP_MS = 260;
 // per keystroke flips the whole tail silhouette, so the blend factor is smoothed instead.
 const TAIL_CROSS_BLEND_RATE = 9;
 
-export class KuroCatEngine {
+export class WanZaiEngine {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private isMacDesktop = false;
@@ -2713,7 +2713,7 @@ export class KuroCatEngine {
   ): CanvasGradient {
     const cached = this.gradCache.get(key);
     if (cached) return cached;
-    if (this.gradCache.size >= KuroCatEngine.MAX_GRAD_CACHE_ENTRIES) {
+    if (this.gradCache.size >= WanZaiEngine.MAX_GRAD_CACHE_ENTRIES) {
       this.gradCache.clear();
     }
     const g = this.ctx.createLinearGradient(x0, y0, x1, y1);
@@ -2736,7 +2736,7 @@ export class KuroCatEngine {
   ): CanvasGradient {
     const cached = this.gradCache.get(key);
     if (cached) return cached;
-    if (this.gradCache.size >= KuroCatEngine.MAX_GRAD_CACHE_ENTRIES) {
+    if (this.gradCache.size >= WanZaiEngine.MAX_GRAD_CACHE_ENTRIES) {
       this.gradCache.clear();
     }
     const g = this.ctx.createRadialGradient(x0, y0, r0, x1, y1, r1);
@@ -3747,7 +3747,7 @@ export class KuroCatEngine {
     const spec = resolveKeyByVk(vk, this.keyboardLayout);
     if (!spec) return;
     if (fromDirectClick && !repeat) {
-      // User clicked a key directly on KuroCat's desktop keyboard: free the left paw from the mouse
+      // User clicked a key directly on WanZai's desktop keyboard: free the left paw from the mouse
       // so both paws and tail animate naturally just like real typing.
       this.lastMouseMoveAt = -10000;
       this.mouseLeftDown = false;
@@ -6135,7 +6135,7 @@ export class KuroCatEngine {
       }
       ctx.restore();
 
-      // Layer 2: KuroCat's real 2D mechanical keyboard, mouse/tablet or gamepad
+      // Layer 2: WanZai's real 2D mechanical keyboard, mouse/tablet or gamepad
       if (peekP < 0.78 && this.plazaSprite2d.shouldShowKeyboard()) {
         if (this.gamepadActive) {
           this.drawGamepad2D(ctx, peekP);
@@ -7912,7 +7912,7 @@ export class KuroCatEngine {
       ctx.fill();
       ctx.stroke();
 
-      // Reactive KuroCat-lime / electric-cyan gaming LED ring!
+      // Reactive WanZai-lime / electric-cyan gaming LED ring!
       ctx.save();
       if (!this.isMacDesktop) {
         ctx.shadowColor = led.glow;
@@ -8647,7 +8647,7 @@ export class KuroCatEngine {
       left = toScreen(44, 14);
     }
 
-    // 3) Signature KuroCat 2D Tail (3rd hand!): whips onto any 3rd+ simultaneous control!
+    // 3) Signature WanZai 2D Tail (3rd hand!): whips onto any 3rd+ simultaneous control!
     let tail: { x: number; y: number } | null = null;
     let tailKey = '';
     if ((ltActive || lbActive) && (rightBusyOnFace || leftBusyOnFace)) {
@@ -8791,7 +8791,7 @@ export class KuroCatEngine {
       ctx.restore();
     }
 
-    // 6) Center Glowing KuroCat Home LED + BACK / START Mini Pills
+    // 6) Center Glowing WanZai Home LED + BACK / START Mini Pills
     const anyBtn = Math.max(...this.gpBtnAnim);
     ctx.fillStyle = '#252a36';
     ctx.beginPath();

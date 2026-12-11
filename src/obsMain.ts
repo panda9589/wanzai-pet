@@ -1,7 +1,7 @@
 import type { PadPoint } from './trackpad';
 import {
   DEFAULT_TAIL_KEY_IDS,
-  KuroCatEngine,
+  WanZaiEngine,
   type KeyboardOrientation,
   type TailKeyMode,
 } from './catEngine';
@@ -30,7 +30,7 @@ import {
 } from './catNameTag';
 import { isKeyboardLayoutId, normalizeKeyboardLayout, type KeyboardLayoutId } from './keyboardLayout';
 import { onLocaleLoaded, setActiveLocale } from './i18n';
-import type { CollarColorId, KuroCatEngine3D } from './catEngine3d';
+import type { CollarColorId, WanZaiEngine3D } from './catEngine3d';
 import type { GamepadInputState } from './keyboard3d';
 import type { AccessoryStage3D } from './wardrobeAccessories';
 import type { CustomParts3DStage } from './wardrobeParts3d';
@@ -138,9 +138,9 @@ const liveSwatchButtons = Array.from(
   document.querySelectorAll<HTMLButtonElement>('#live-toolbar [data-chroma]'),
 );
 const agentBubbleEl = document.getElementById('agent-bubble') as HTMLDivElement | null;
-const engine = new KuroCatEngine(canvas);
+const engine = new WanZaiEngine(canvas);
 
-let engine3d: KuroCatEngine3D | null = null;
+let engine3d: WanZaiEngine3D | null = null;
 let loading3d: Promise<void> | null = null;
 let lastPadPoints: readonly PadPoint[] = [];
 let active3d = false;
@@ -155,11 +155,11 @@ let appliedObsCatSkin: CatSkinConfig | null = null;
 let lastObsAgentMouseInputAt = 0;
 let obsKnittingState: KnittingPersistedState = loadKnittingPersisted();
 const obsKnittingChannel: BroadcastChannel | null =
-  typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kurocat-knitting-v1') : null;
+  typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('wanzai-knitting-v1') : null;
 
 // Wardrobe state (imported Plaza skins, 2D/3D custom parts, open characters & community KCA-XXXXXX accessories)
 let wardrobeState: WardrobeState = {
-  plazaBaseUrl: 'https://kurocat.org/skins',
+  plazaBaseUrl: 'https://panda9589.github.io/wanzai-pet/skins',
   activeAccessories: createEmptyLoadout(),
   activeAssetSkinId: null,
   importedSkins: [],
@@ -615,7 +615,7 @@ function ensureObsWardrobeAssetsLoaded(activeBreedId: string): void {
 
 function applyIncomingWardrobeState(next: WardrobeState, triggerApply: boolean): void {
   wardrobeState = {
-    plazaBaseUrl: next.plazaBaseUrl || 'https://kurocat.org/skins',
+    plazaBaseUrl: next.plazaBaseUrl || 'https://panda9589.github.io/wanzai-pet/skins',
     activeAccessories: next.activeAccessories || createEmptyLoadout(),
     activeAssetSkinId: next.activeAssetSkinId ?? null,
     importedSkins: Array.isArray(next.importedSkins) ? next.importedSkins : [],
@@ -942,13 +942,13 @@ async function persistLiveChromaColor(nextColor: LiveChromaColor): Promise<void>
       applyState();
     }
   } catch (err) {
-    console.warn('[KuroCat Live] Failed to persist chroma color:', err);
+    console.warn('[WanZai Live] Failed to persist chroma color:', err);
   }
 }
 
 function setupLiveModeUI(): void {
   if (!isLiveMode) return;
-  document.title = 'KuroCat Live';
+  document.title = 'WanZai Live';
   document.body.classList.add('live-mode');
   liveToolbarEl?.classList.remove('hidden');
 
@@ -1143,8 +1143,8 @@ function syncObs3D(
       loadWardrobeAccModule(),
       import('./wardrobeParts3d'),
     ])
-      .then(([{ KuroCatEngine3D }, accMod, parts3dMod]) => {
-        const created = new KuroCatEngine3D(canvas3d, { embedded: false });
+      .then(([{ WanZaiEngine3D }, accMod, parts3dMod]) => {
+        const created = new WanZaiEngine3D(canvas3d, { embedded: false });
         engine3d = created;
         wardrobeAcc3d = new accMod.AccessoryStage3D(created);
         wardrobeParts3d = new parts3dMod.CustomParts3DStage(created);
@@ -1486,7 +1486,7 @@ async function connectTauriLive(): Promise<void> {
     ]);
   } catch (err) {
     resolveTauriInit();
-    console.warn('[KuroCat Live] Failed to attach Tauri IPC:', err);
+    console.warn('[WanZai Live] Failed to attach Tauri IPC:', err);
   }
 }
 
@@ -1510,19 +1510,19 @@ function connectStream(): void {
       es.close();
       return;
     }
-    // When KuroCat restarts the OBS server with a fresh per-session token, EventSource transitions
+    // When WanZai restarts the OBS server with a fresh per-session token, EventSource transitions
     // to CLOSED on HTTP 403. Gently reload once so OBS Browser Source fetches the new token automatically.
     if (!isLiveMode && es.readyState === EventSource.CLOSED && !reloadScheduled) {
       reloadScheduled = true;
       const now = Date.now();
       let lastReload = 0;
       try {
-        lastReload = Number(sessionStorage.getItem('kurocat_obs_token_reload') || '0');
+        lastReload = Number(sessionStorage.getItem('wanzai_obs_token_reload') || '0');
       } catch {}
       const delayMs = now - lastReload < 5000 ? 5000 : 1500;
       window.setTimeout(() => {
         try {
-          sessionStorage.setItem('kurocat_obs_token_reload', String(Date.now()));
+          sessionStorage.setItem('wanzai_obs_token_reload', String(Date.now()));
         } catch {}
         window.location.reload();
       }, delayMs);

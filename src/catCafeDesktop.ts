@@ -1,4 +1,4 @@
-import type { KuroCatEngine3D } from './catEngine3d';
+import type { WanZaiEngine3D } from './catEngine3d';
 import { CatCafeController3D } from './catCafe3d';
 import { LatteArtStudioOverlay } from './catCafeLatteArt';
 import {
@@ -74,7 +74,7 @@ export class DesktopCafeController {
   };
 
   constructor(
-    engine3d: KuroCatEngine3D,
+    engine3d: WanZaiEngine3D,
     private readonly hudCanvas: HTMLCanvasElement,
     private readonly topBarEl: HTMLElement,
     private readonly callbacks: DesktopCafeCallbacks,

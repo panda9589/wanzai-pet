@@ -1,6 +1,6 @@
 /**
  * Pure-2D handmade plush Santa Hat artwork matching `WearableSantaHat3D` in `knitting3d.ts`.
- * Used by KuroCatEngine (2D Classic mode) on all 2D Cats & DaFeiYu.
+ * Used by WanZaiEngine (2D Classic mode) on all 2D Cats & DaFeiYu.
  * Zero Three.js / WebGL dependencies.
  */
 export function drawSantaHat2D(
