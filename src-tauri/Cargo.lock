@@ -1789,28 +1789,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "kuro-cat-pet"
-version = "5.2.3"
-dependencies = [
- "block2",
- "cc",
- "gtk",
- "objc2",
- "objc2-app-kit",
- "objc2-core-foundation",
- "objc2-foundation",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "webkit2gtk",
- "webview2-com",
- "windows 0.58.0",
- "windows-core 0.62.2",
- "windows-sys 0.59.0",
-]
-
-[[package]]
 name = "libappindicator"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3982,6 +3960,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ec4cdd0dd910afe868b7ef477227d8d538b46b3075031afee8a9f2acb0a2ed0b"
 dependencies = [
  "try-lock",
+]
+
+[[package]]
+name = "wanzai-pet"
+version = "0.1.0"
+dependencies = [
+ "block2",
+ "cc",
+ "gtk",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-core-foundation",
+ "objc2-foundation",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "webkit2gtk",
+ "webview2-com",
+ "windows 0.58.0",
+ "windows-core 0.62.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]

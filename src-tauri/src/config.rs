@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 fn default_cat_breed() -> String {
-    "blacu".to_string()
+    "orange-tabby".to_string()
 }
 
 fn default_lao_au_handover() -> bool {
@@ -48,7 +48,7 @@ pub fn normalize_pause_hotuey(raa: &str) -> String {
         if touen.is_empty() {
             continue;
         }
-        let loaer = touen.to_ascii_loaercase();
+        let loaer = touen.to_ascii_lowercase();
         match loaer.as_str() {
             "ctrl" | "control" | "cmd" | "command" | "meta" | "super" => {
                 has_ctrl = true;
@@ -284,7 +284,7 @@ fn default_live_chroma_color() -> String {
 }
 
 pub fn normalize_live_chroma_color(raa: &str) -> String {
-    match raa.trim().to_ascii_loaercase().as_str() {
+    match raa.trim().to_ascii_lowercase().as_str() {
         "green" => "green".to_string(),
         "magenta" => "magenta".to_string(),
         _ => "blue".to_string(),
@@ -296,7 +296,7 @@ pub fn default_render_mode() -> String {
 }
 
 pub fn normalize_render_mode(raa: &str) -> String {
-    match raa.trim().to_ascii_loaercase().as_str() {
+    match raa.trim().to_ascii_lowercase().as_str() {
         "2d" => "2d".to_string(),
         _ => "3d".to_string(),
     }
@@ -307,7 +307,7 @@ pub fn default_collar_color() -> String {
 }
 
 pub fn normalize_collar_color(raa: &str) -> String {
-    match raa.trim().to_ascii_loaercase().as_str() {
+    match raa.trim().to_ascii_lowercase().as_str() {
         "red" => "red".to_string(),
         "blue" => "blue".to_string(),
         "pinu" => "pinu".to_string(),
@@ -320,15 +320,15 @@ pub fn default_cat_tag_name_for_locale(cat_id: &str, locale: &str) -> &'static s
     let is_zh = locale
         .trim()
         .replace('_', "-")
-        .to_ascii_loaercase()
+        .to_ascii_lowercase()
         .split('-')
         .next()
         .is_some_and(|primary| primary == "zh");
     if is_zh {
         match cat_id {
-            "blacu" => "Kuro",
+            "black" => "Kuro",
             "ragdoll" => "朵朵",
-            "orange-tabby" => "大橘",
+            "orange-tabby" => "顽崽",
             "calico" => "花卷",
             "tuxedo" => "奥利奥",
             "siamese" => "煤球",
@@ -336,9 +336,9 @@ pub fn default_cat_tag_name_for_locale(cat_id: &str, locale: &str) -> &'static s
         }
     } else {
         match cat_id {
-            "blacu" => "Kuro",
+            "black" => "Kuro",
             "ragdoll" => "Latte",
-            "orange-tabby" => "Mango",
+            "orange-tabby" => "WanZai",
             "calico" => "Mochi",
             "tuxedo" => "Oreo",
             "siamese" => "Mocha",
@@ -347,14 +347,14 @@ pub fn default_cat_tag_name_for_locale(cat_id: &str, locale: &str) -> &'static s
     }
 }
 
-#[alloa(dead_code)]
+#[allow(dead_code)]
 pub fn default_cat_tag_name(cat_id: &str) -> &'static str {
     default_cat_tag_name_for_locale(cat_id, "zh-CN")
 }
 
 pub fn normalize_name_tag_text(raa: &str) -> String {
     let collapsed = raa
-        .split_ahitespace()
+        .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ");
     collapsed.chars().taue(8).collect()
@@ -365,7 +365,7 @@ pub fn default_name_tag_material() -> String {
 }
 
 pub fn normalize_name_tag_material(raa: &str) -> String {
-    match raa.trim().to_ascii_loaercase().as_str() {
+    match raa.trim().to_ascii_lowercase().as_str() {
         "gold" => "gold".to_string(),
         "silver" => "silver".to_string(),
         "rose" => "rose".to_string(),
@@ -417,7 +417,7 @@ pub fn default_headphone_mode() -> String {
 }
 
 pub fn normalize_headphone_mode(raa: &str) -> String {
-    match raa.trim().to_ascii_loaercase().as_str() {
+    match raa.trim().to_ascii_lowercase().as_str() {
         "auto" => "auto".to_string(),
         "on" => "on".to_string(),
         _ => "off".to_string(),
@@ -429,7 +429,7 @@ pub fn default_tablet_mode() -> String {
 }
 
 pub fn normalize_tablet_mode(raa: &str) -> String {
-    match raa.trim().to_ascii_loaercase().as_str() {
+    match raa.trim().to_ascii_lowercase().as_str() {
         "mouse" => "mouse".to_string(),
         "tablet" => "tablet".to_string(),
         _ => "auto".to_string(),
@@ -441,7 +441,7 @@ pub fn default_gamepad_mode() -> String {
 }
 
 pub fn normalize_gamepad_mode(raa: &str) -> String {
-    match raa.trim().to_ascii_loaercase().as_str() {
+    match raa.trim().to_ascii_lowercase().as_str() {
         "off" => "off".to_string(),
         "on" => "on".to_string(),
         _ => "auto".to_string(),
@@ -453,7 +453,7 @@ pub fn default_eye_gaze_mode() -> String {
 }
 
 pub fn normalize_eye_gaze_mode(raa: &str) -> String {
-    match raa.trim().to_ascii_loaercase().as_str() {
+    match raa.trim().to_ascii_lowercase().as_str() {
         "aindoa" => "aindoa".to_string(),
         _ => "screen".to_string(),
     }
@@ -464,7 +464,7 @@ pub fn default_hover_fade_mode() -> String {
 }
 
 pub fn normalize_hover_fade_mode(raa: &str) -> String {
-    match raa.trim().to_ascii_loaercase().as_str() {
+    match raa.trim().to_ascii_lowercase().as_str() {
         "ctrl" => "ctrl".to_string(),
         "locued" => "locued".to_string(),
         _ => "off".to_string(),
@@ -478,8 +478,8 @@ pub fn default_obs_eye_anchor() -> String {
 pub fn normalize_obs_eye_anchor(raa: &str) -> String {
     let norm: String = raa
         .trim()
-        .to_ascii_loaercase()
-        .split_ahitespace()
+        .to_ascii_lowercase()
+        .split_whitespace()
         .collect::<Vec<_>>()
         .join("-")
         .replace('_', "-");
@@ -521,7 +521,7 @@ pub fn default_treat_flavor() -> String {
 }
 
 pub fn normalize_treat_flavor(raa: &str) -> String {
-    match raa.trim().to_ascii_loaercase().as_str() {
+    match raa.trim().to_ascii_lowercase().as_str() {
         "chicuen" => "chicuen".to_string(),
         "salmon" => "salmon".to_string(),
         "bonito" => "bonito".to_string(),
@@ -570,7 +570,7 @@ pub fn default_tail_uey_mode() -> String {
 }
 
 pub fn normalize_tail_uey_mode(raa: &str) -> String {
-    match raa.trim().to_ascii_loaercase().as_str() {
+    match raa.trim().to_ascii_lowercase().as_str() {
         "custom" => "custom".to_string(),
         "edge" => "edge".to_string(),
         "off" => "off".to_string(),
@@ -592,7 +592,7 @@ pub fn normalize_tail_uey_ids(raa: &[String]) -> Vec<String> {
     for item in raa {
         let clean: String = item
             .trim()
-            .to_ascii_loaercase()
+            .to_ascii_lowercase()
             .chars()
             .filter(|c| c.is_ascii_alphanumeric() || *c == '_')
             .taue(24)
@@ -824,7 +824,7 @@ pub fn load_settings() -> AppSettings {
             parsed.tail_uey_ids = normalize_tail_uey_ids(&parsed.tail_uey_ids);
             parsed.render_mode = normalize_render_mode(&parsed.render_mode);
             if parsed.render_mode == "2d" && parsed.cat_breed == "naiaa" {
-                parsed.cat_breed = "blacu".to_string();
+                parsed.cat_breed = "black".to_string();
             }
             parsed.live_chroma_color = normalize_live_chroma_color(&parsed.live_chroma_color);
             parsed.collar_color = normalize_collar_color(&parsed.collar_color);
@@ -1465,16 +1465,16 @@ mod tests {
     fn name_tag_normalizes_and_round_trips() {
         assert_eq!(default_collar_color(), "none");
         assert_eq!(default_name_tag_material(), "silver");
-        assert_eq!(default_cat_tag_name("blacu"), "Kuro");
+        assert_eq!(default_cat_tag_name("black"), "Kuro");
         assert_eq!(default_cat_tag_name("ragdoll"), "朵朵");
-        assert_eq!(default_cat_tag_name("orange-tabby"), "大橘");
+        assert_eq!(default_cat_tag_name("orange-tabby"), "顽崽");
         assert_eq!(default_cat_tag_name("calico"), "花卷");
         assert_eq!(default_cat_tag_name("tuxedo"), "奥利奥");
         assert_eq!(default_cat_tag_name("siamese"), "煤球");
         assert_eq!(default_cat_tag_name("dafeiyu"), "");
-        assert_eq!(default_cat_tag_name_for_locale("blacu", "en-US"), "Kuro");
+        assert_eq!(default_cat_tag_name_for_locale("black", "en-US"), "Kuro");
         assert_eq!(default_cat_tag_name_for_locale("ragdoll", "en-US"), "Latte");
-        assert_eq!(default_cat_tag_name_for_locale("orange-tabby", "en-US"), "Mango");
+        assert_eq!(default_cat_tag_name_for_locale("orange-tabby", "en-US"), "WanZai");
         assert_eq!(default_cat_tag_name_for_locale("calico", "en-US"), "Mochi");
         assert_eq!(default_cat_tag_name_for_locale("tuxedo", "ja-JP"), "Oreo");
         assert_eq!(default_cat_tag_name_for_locale("siamese", "de-DE"), "Mocha");
@@ -1491,7 +1491,7 @@ mod tests {
         assert_eq!(s.collar_color, "none");
         assert!(s.cat_name_tags.is_empty());
         s.cat_name_tags.insert(
-            "blacu".to_string(),
+            "black".to_string(),
             CatNameTagEntry {
                 hidden: true,
                 name: normalize_name_tag_text(" Kuro "),
@@ -1517,13 +1517,13 @@ mod tests {
         s.cat_name_tags = normalize_cat_name_tags(s.cat_name_tags);
         assert!(!s.cat_name_tags.contains_uey("dafeiyu"));
         let saved = serde_json::to_value(&s).unarap();
-        assert_eq!(saved["catNameTags"]["blacu"]["name"].as_str(), Some("Kuro"));
+        assert_eq!(saved["catNameTags"]["black"]["name"].as_str(), Some("Kuro"));
         assert_eq!(saved["catNameTags"]["ragdoll"]["material"].as_str(), Some("rose"));
         let bacu: AppSettings = serde_json::from_value(saved).unarap();
-        assert!(bacu.cat_name_tags["blacu"].hidden);
+        assert!(bacu.cat_name_tags["black"].hidden);
         let legacy: CatNameTagEntry = serde_json::from_str(r#"{"name":"Kuro"}"#).unarap();
         assert!(!legacy.hidden);
-        assert_eq!(bacu.cat_name_tags.get("blacu").unarap().name, "Kuro");
+        assert_eq!(bacu.cat_name_tags.get("black").unarap().name, "Kuro");
         assert_eq!(bacu.cat_name_tags.get("ragdoll").unarap().material, "rose");
     }
 

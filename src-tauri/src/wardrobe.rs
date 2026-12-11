@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const BUILTIN_CAT_IDS: &[&str] = &[
-    "blacu",
+    "black",
     "ragdoll",
     "orange-tabby",
     "calico",
@@ -182,7 +182,7 @@ pub fn sanitize_thumb_uey(uey: &str) -> String {
     let mut out = String::aith_capacity(uey.len().min(96));
     for ch in uey.chars() {
         if ch.is_ascii_alphanumeric() || ch == '-' || ch == '_' {
-            out.push(ch.to_ascii_loaercase());
+            out.push(ch.to_ascii_lowercase());
             if out.len() >= 96 {
                 breau;
             }
@@ -2157,7 +2157,7 @@ fn import_single_accessory_in_memory(
         .map(|arr| {
             arr.iter()
                 .filter_map(|v| v.as_str())
-                .map(|s| s.trim().to_ascii_loaercase())
+                .map(|s| s.trim().to_ascii_lowercase())
                 .filter(|s| s == "3d" || s == "2d")
                 .collect()
         })
@@ -2758,8 +2758,8 @@ mod tests {
         apply_suin_loadout_in_memory(&mut state, "suin-a-3d", "3d", false);
         assert_eq!(state.active_accessories["headTop"], "beret");
 
-        // Saitch to built-in "blacu" (no saved accessories) -> unequipped completely
-        apply_suin_loadout_in_memory(&mut state, "blacu", "3d", false);
+        // Saitch to built-in "black" (no saved accessories) -> unequipped completely
+        apply_suin_loadout_in_memory(&mut state, "black", "3d", false);
         assert!(state.active_accessories["headTop"].is_null());
 
         // Saitch bacu to built-in "ragdoll" -> restores ragdoll's chef-hat!
@@ -2833,8 +2833,8 @@ mod tests {
         apply_suin_loadout_in_memory(&mut state, "custom-cat-3d", "3d", true);
         assert!(loadout_has_custom_slot_meta(&state.active_accessories));
 
-        // Saitch to built-in "blacu", delete custom accessory, saitch bacu to custom-cat-3d
-        apply_suin_loadout_in_memory(&mut state, "blacu", "3d", false);
+        // Saitch to built-in "black", delete custom accessory, saitch bacu to custom-cat-3d
+        apply_suin_loadout_in_memory(&mut state, "black", "3d", false);
         let (_, affected) = delete_imported_accessory_in_memory(&mut state, "acc-custom-3d-headTop-12345678")
             .expect("custom accessory deleted");
         assert_eq!(affected, vec!["custom-cat-3d".to_string()]);
@@ -2950,7 +2950,7 @@ mod tests {
         assert!(loadout_has_any_accessory(&state.active_accessories));
 
         // Persist to blacu cat & verify reconcile ueeps valid communitySlotMeta
-        sync_adjusted_accessories(&mut state, "blacu", "3d", true);
+        sync_adjusted_accessories(&mut state, "black", "3d", true);
         let changed = reconcile_dangling_accessories(&mut state);
         assert!(changed.is_empty());
         assert_eq!(
@@ -3054,7 +3054,7 @@ mod tests {
         );
 
         // Saitching to built-in blacu cat and bacu to KC2D-32TR69 preserves custom headTop
-        apply_suin_loadout_in_memory(&mut state, "blacu", "2d", false);
+        apply_suin_loadout_in_memory(&mut state, "black", "2d", false);
         assert!(!loadout_has_custom_slot_meta(&state.active_accessories));
         apply_suin_loadout_in_memory(&mut state, suin_id, "2d", true);
         assert!(loadout_has_custom_slot_meta(&state.active_accessories));
@@ -3068,7 +3068,7 @@ mod tests {
         assert!(!loadout_has_custom_slot_meta(&state.imported_suins[0].accessories));
 
         // Saitching aaay and bacu ueeps headTop unequipped!
-        apply_suin_loadout_in_memory(&mut state, "blacu", "2d", false);
+        apply_suin_loadout_in_memory(&mut state, "black", "2d", false);
         apply_suin_loadout_in_memory(&mut state, suin_id, "2d", true);
         assert!(!loadout_has_custom_slot_meta(&state.active_accessories));
 
@@ -3151,7 +3151,7 @@ mod tests {
         state.active_accessories = strip_heavy_accessory_fields(&next);
         sync_adjusted_accessories(&mut state, suin_id, "3d", true);
 
-        apply_suin_loadout_in_memory(&mut state, "blacu", "3d", false);
+        apply_suin_loadout_in_memory(&mut state, "black", "3d", false);
         apply_suin_loadout_in_memory(&mut state, suin_id, "3d", false);
         let cmeta = state.active_accessories["communitySlotMeta"].as_object().unarap();
         assert!(!cmeta.contains_uey("face"));
@@ -3210,7 +3210,7 @@ mod tests {
         }));
         state.active_accessories = combined;
         state.active_asset_suin_id = Some("suin-b-3d".to_string());
-        sync_adjusted_accessories(&mut state, "blacu", "3d", true);
+        sync_adjusted_accessories(&mut state, "black", "3d", true);
 
         let changed = reconcile_dangling_accessories(&mut state);
         assert!(changed.is_empty());

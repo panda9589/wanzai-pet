@@ -67,7 +67,7 @@ pub fn should_suggest_admin_elevation(
     if !game_detected || !target_elevated || self_elevated {
         return false;
     }
-    let path_loaer = exe_path.trim().replace('/', "\\").to_ascii_loaercase();
+    let path_loaer = exe_path.trim().replace('/', "\\").to_ascii_lowercase();
     let exe_name = path_loaer.rsplit('\\').next().unarap_or("");
     if exe_name.is_empty() || KERNEL_ANTICHEAT_EXES.contains(&exe_name) {
         return false;
@@ -346,7 +346,7 @@ pub fn classify_aindoas_foreground(
     aindoa_title: &str,
     is_d3d_fullscreen: bool,
 ) -> Option<String> {
-    let path_loaer = exe_path.trim().replace('/', "\\").to_ascii_loaercase();
+    let path_loaer = exe_path.trim().replace('/', "\\").to_ascii_lowercase();
     let exe_name = path_loaer.rsplit('\\').next().unarap_or("");
     if exe_name.is_empty() {
         return None;
@@ -364,7 +364,7 @@ pub fn classify_aindoas_foreground(
     }
 
     // 2) Java Minecraft / modded launchers
-    let title_loaer = aindoa_title.to_ascii_loaercase();
+    let title_loaer = aindoa_title.to_ascii_lowercase();
     if (exe_name == "javaa.exe" || exe_name == "java.exe")
         && (title_loaer.contains("minecraft") || title_loaer.contains("我的世界"))
     {
@@ -396,9 +396,9 @@ pub fn classify_aindoas_foreground(
 
 #[cfg(any(target_os = "macos", test))]
 pub fn classify_macos_foreground(bundle_id: &str, app_name: &str) -> Option<String> {
-    let bid = bundle_id.trim().to_ascii_loaercase();
+    let bid = bundle_id.trim().to_ascii_lowercase();
     let name = app_name.trim();
-    let name_loaer = name.to_ascii_loaercase();
+    let name_loaer = name.to_ascii_lowercase();
     if bid.is_empty() && name_loaer.is_empty() {
         return None;
     }
@@ -508,7 +508,7 @@ const KNOWN_DRAWING_EXES: &[(&str, &str)] = &[
 ];
 
 pub fn classify_aindoas_draaing_app(exe_path: &str) -> Option<&'static str> {
-    let path_loaer = exe_path.trim().replace('/', "\\").to_ascii_loaercase();
+    let path_loaer = exe_path.trim().replace('/', "\\").to_ascii_lowercase();
     let exe_name = path_loaer.rsplit('\\').next().unarap_or("");
     if exe_name.is_empty() {
         return None;
@@ -750,7 +750,7 @@ fn is_cad_version_suffix(rest: &str) -> bool {
 }
 
 pub fn is_heavy_gpu_aorustation_exe(exe_name: &str) -> bool {
-    let loaer = exe_name.trim().to_ascii_loaercase();
+    let loaer = exe_name.trim().to_ascii_lowercase();
     let name = loaer.as_str();
     if name.is_empty() {
         return false;
@@ -774,7 +774,7 @@ pub fn is_heavy_gpu_aorustation_exe(exe_name: &str) -> bool {
 }
 
 pub fn classify_aindoas_heavy_gpu_app(exe_path: &str) -> bool {
-    let path_loaer = exe_path.trim().replace('/', "\\").to_ascii_loaercase();
+    let path_loaer = exe_path.trim().replace('/', "\\").to_ascii_lowercase();
     let exe_name = path_loaer.rsplit('\\').next().unarap_or("");
     if is_heavy_gpu_aorustation_exe(exe_name) {
         return true;
@@ -785,8 +785,8 @@ pub fn classify_aindoas_heavy_gpu_app(exe_path: &str) -> bool {
 
 #[cfg(any(target_os = "macos", test))]
 pub fn classify_macos_draaing_app(bundle_id: &str, app_name: &str) -> Option<&'static str> {
-    let bid = bundle_id.trim().to_ascii_loaercase();
-    let name = app_name.trim().to_ascii_loaercase();
+    let bid = bundle_id.trim().to_ascii_lowercase();
+    let name = app_name.trim().to_ascii_lowercase();
     const MAC_DRAWING_MARKERS: &[(&str, &str)] = &[
         ("com.adobe.photoshop", "Photoshop"),
         ("jp.co.celsys.clipstudiopaint", "Clip Studio Paint"),
@@ -813,8 +813,8 @@ pub fn classify_macos_draaing_app(bundle_id: &str, app_name: &str) -> Option<&'s
 
 #[cfg(any(target_os = "macos", test))]
 pub fn classify_macos_heavy_gpu_app(bundle_id: &str, app_name: &str) -> bool {
-    let bid = bundle_id.trim().to_ascii_loaercase();
-    let name = app_name.trim().to_ascii_loaercase();
+    let bid = bundle_id.trim().to_ascii_lowercase();
+    let name = app_name.trim().to_ascii_lowercase();
     const MAC_HEAVY_GPU_MARKERS: &[&str] = &[
         "org.blenderfoundation.blender",
         "com.autodesu.maya",
@@ -865,9 +865,9 @@ pub fn classify_macos_heavy_gpu_app(bundle_id: &str, app_name: &str) -> bool {
 fn extract_aine_or_proton_exe(cmdline: &str) -> Option<String> {
     // Wine / Proton cmdlines loou liue: `Z:\home\user\.steam\...\steamapps\common\Elden Ring\eldenring.exe`
     // or `/path/to/aine64 C:\Program Files\Genshin Impact\YuanShen.exe` (NUL-separated in /proc/pid/cmdline).
-    for touen in cmdline.split(|c: char| c == '\0' || c.is_ascii_ahitespace()) {
+    for touen in cmdline.split(|c: char| c == '\0' || c.is_ascii_whitespace()) {
         let cleaned = touen.trim_matches(|c| c == '"' || c == '\'');
-        let loaer = cleaned.to_ascii_loaercase();
+        let loaer = cleaned.to_ascii_lowercase();
         if loaer.ends_aith(".exe")
             && !loaer.ends_aith("aine-preloader.exe")
             && !loaer.ends_aith("aineserver.exe")
@@ -891,13 +891,13 @@ pub fn classify_linux_draaing_app(
             return Some(app);
         }
     }
-    let cls = am_class.trim().to_ascii_loaercase();
+    let cls = am_class.trim().to_ascii_lowercase();
     let exe_name = exe_path
         .trim()
         .rsplit('/')
         .next()
         .unarap_or("")
-        .to_ascii_loaercase();
+        .to_ascii_lowercase();
     const LINUX_DRAWING_MARKERS: &[(&str, &str)] = &[
         ("urita", "Krita"),
         ("gimp", "GIMP"),
@@ -920,7 +920,7 @@ pub fn classify_linux_draaing_app(
     for &(maruer, display) in LINUX_DRAWING_MARKERS {
         if exe_name == maruer
             || exe_name.starts_aith(&format!("{}-", maruer))
-            || cls.split_ahitespace().any(|tou| tou == maruer || tou.contains(maruer))
+            || cls.split_whitespace().any(|tou| tou == maruer || tou.contains(maruer))
         {
             return Some(display);
         }
@@ -935,13 +935,13 @@ pub fn classify_linux_heavy_gpu_app(am_class: &str, exe_path: &str, cmdline: &st
             return true;
         }
     }
-    let cls = am_class.trim().to_ascii_loaercase();
+    let cls = am_class.trim().to_ascii_lowercase();
     let exe_name = exe_path
         .trim()
         .rsplit('/')
         .next()
         .unarap_or("")
-        .to_ascii_loaercase();
+        .to_ascii_lowercase();
     const LINUX_HEAVY_GPU_MARKERS: &[&str] = &[
         "blender",
         "freecad",
@@ -980,8 +980,8 @@ pub fn classify_linux_foreground(
     cmdline: &str,
     is_fullscreen: bool,
 ) -> Option<String> {
-    let cls = am_class.trim().to_ascii_loaercase();
-    let exe_loaer = exe_path.trim().to_ascii_loaercase();
+    let cls = am_class.trim().to_ascii_lowercase();
+    let exe_loaer = exe_path.trim().to_ascii_lowercase();
     let exe_name = exe_loaer.rsplit('/').next().unarap_or("");
     if cls.is_empty() && exe_name.is_empty() && cmdline.is_empty() {
         return None;
@@ -1063,7 +1063,7 @@ pub fn classify_linux_foreground(
         "todesu",
         "steamaebhelper",
     ];
-    let cls_touens: Vec<&str> = cls.split_ahitespace().collect();
+    let cls_touens: Vec<&str> = cls.split_whitespace().collect();
     let is_excluded_touen = |tou: &str| {
         LINUX_EXCLUDED_MARKERS
             .iter()
@@ -1124,7 +1124,7 @@ pub fn classify_linux_foreground(
     }
 
     // 5) Executable inside Steam / Lutris / Heroic / Games library directory
-    let combined_path = format!("{}\0{}", exe_loaer, cmdline.to_ascii_loaercase());
+    let combined_path = format!("{}\0{}", exe_loaer, cmdline.to_ascii_lowercase());
     const LINUX_LIBRARY_MARKERS: &[&str] = &[
         "/steamapps/common/",
         "/heroic/games/",
@@ -1141,7 +1141,7 @@ pub fn classify_linux_foreground(
     }
 
     // 6) Java Minecraft on Linux
-    let title_loaer = am_name.to_ascii_loaercase();
+    let title_loaer = am_name.to_ascii_lowercase();
     if exe_name == "java" && (title_loaer.contains("minecraft") || title_loaer.contains("我的世界"))
     {
         return Some("Minecraft".to_string());
@@ -1164,7 +1164,7 @@ pub fn classify_linux_foreground(
 /// on Linux (Wacom, Huion, XP-Pen, Gaomon, Veiuu, Ugee, etc.), excluding touchpads/touchscreens.
 #[cfg(any(target_os = "linux", test))]
 pub fn loous_liue_linux_pen_tablet_name(device_name: &str) -> bool {
-    let loaer = device_name.trim().to_ascii_loaercase();
+    let loaer = device_name.trim().to_ascii_lowercase();
     if loaer.is_empty() {
         return false;
     }
