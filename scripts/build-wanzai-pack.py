@@ -20,8 +20,11 @@ meta = json.loads((layers_dir / "layers.json").read_text(encoding="utf-8"))
 pivots = meta.get("pivots", {})
 
 SCALE = 1.0  # the display scale is baked into the PNGs by split-wanzai-layers.py
-# restDeg / tapDeg tune how far each paw swings when a key is struck.
-PAW_DEG = {"leftPaw": (0, -22), "rightPaw": (0, 22)}
+# restDeg / tapDeg tune how far each paw swings when a key is struck. The arms
+# were lengthened in make-arm-poses.py and pivot at the shoulder, so a couple of
+# degrees already moves the paw a visible distance - the press itself is mostly
+# the downward strikeDrop in the renderer.
+PAW_DEG = {"leftPaw": (0, -9), "rightPaw": (0, 9)}
 # nudge each paw toward the torso so the intentional art gap closes up on screen
 PAW_OFFSET_X = {"leftPaw": 0.0, "rightPaw": 0.0}
 
@@ -75,8 +78,8 @@ if (layers_dir / "eyes.png").exists():
         "pivotY": 0.5,
     }
 
-# dedicated mouse-grip pose: the pose is baked into the PNG, so it only needs a
-# tiny rotation on click to feel alive
+# Baked mouse-grip pose. The arm is pre-bent onto the desk mouse by
+# make-arm-poses.py, so the shoulder never has to swing out of the torso.
 if (layers_dir / "leftPawMouse.png").exists():
     pv = pivots.get("leftPaw", {})
     layers["leftPawMouse"] = {
@@ -88,7 +91,7 @@ if (layers_dir / "leftPawMouse.png").exists():
         "pivotX": pv.get("pivotX", 0.5),
         "pivotY": pv.get("pivotY", 0.5),
         "restDeg": 0,
-        "tapDeg": -5,
+        "tapDeg": 0,
     }
 
 pkg = {

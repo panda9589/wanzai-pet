@@ -1,0 +1,13 @@
+Fix arm rig: reach the keys, reach the desk mouse, connect at the shoulder
+
+- lengthen both paws and grow a soft shoulder out of the body colours so the
+  arm no longer reads as a stub floating beside the belly
+- bake a mouse-grip pose with a shear warp instead of rotating the arm: a
+  rotation about the shoulder swings its top edge out of the torso and rips a
+  gap, a shear keeps the joint pixel-identical
+- lean the body 72% of the way to the mouse and let the grip pose cover the
+  rest, so the paw actually lands on the prop
+- rebuild the eye layer from fitted ellipses so both pupils are one symmetric
+  shape (the right eye used to have a moving pupil next to a static one) and
+  fill the socket per row with the nearest light pixel so no rim is left over
+- clamp gaze vertically downward only, since the pupil sits flush under the lid

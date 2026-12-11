@@ -196,17 +196,19 @@ export class PlazaSprite2DRenderer {
     const mouseCfg = this.spec?.mouse;
     const hasCustomMouseLayer = this.images.has('leftPawMouse');
     const bodyShiftRatio = clampNum(
-      mouseCfg?.bodyShiftRatio ?? (hasCustomMouseLayer ? 0.22 : 0.58),
+      mouseCfg?.bodyShiftRatio ?? (hasCustomMouseLayer ? 0.22 : 0.72),
       0,
       0.72,
     );
 
-    const restPawX = state.catCenterX - boxSize * 0.22;
+    // Where the left paw actually hangs at rest (the art's hand centre, not the
+    // graphic's bounding box) - the reach maths measures from here.
+    const restPawX = state.catCenterX - boxSize * 0.3;
     const restPawY = kbTop + 8;
     const mouseDxTotal = showKb
       ? state.mouseTarget
         ? clampNum(state.mouseTarget.x - restPawX, -boxSize * 0.34, boxSize * 0.14)
-        : -boxSize * 0.28
+        : -boxSize * 0.218
       : 0;
     const mouseDyTotal = showKb
       ? state.mouseTarget
@@ -299,14 +301,13 @@ export class PlazaSprite2DRenderer {
 
     this.drawLayer(ctx, 'tail', tf.boxSize, Math.sin(this.tailPhase) * (9 + state.petEnergy * 9 + state.squash * 4));
     this.drawLayer(ctx, 'base', tf.boxSize);
-    this.drawLayer(
-      ctx,
-      'eyes',
-      tf.boxSize,
-      0,
-      Math.max(-1, Math.min(1, state.lookX)) * tf.boxSize * 0.02,
-      Math.max(-1, Math.min(1, state.lookY)) * tf.boxSize * 0.015,
-    );
+    // Gaze. Horizontal travel is free, vertical is not: the pupil sits flush
+    // under the brow, so letting it slide down tears a light gap open along that
+    // edge. Upward travel just tucks it under the brow (ink on ink), so the
+    // vertical term is one-sided and deliberately small.
+    const gazeX = Math.max(-1, Math.min(1, state.lookX)) * tf.boxSize * 0.02;
+    const gazeY = Math.min(0, Math.max(-1, Math.min(1, state.lookY))) * tf.boxSize * 0.011;
+    this.drawLayer(ctx, 'eyes', tf.boxSize, 0, gazeX, gazeY);
 
     if (state.privacyMode && this.images.has('privacy')) {
       this.drawLayer(ctx, 'privacy', tf.boxSize);
@@ -348,35 +349,41 @@ export class PlazaSprite2DRenderer {
     const extraReachY = clampNum(mouseCfg?.reachY ?? 0, -0.25, 0.25) * tf.boxSize * 0.35;
     const clickDrop = this.mousePress * tf.boxSize * 0.024;
     // Hanging by the scruff: both arms flail out of sync with the tail swing.
+    // Small angles only - these arms are long enough to reach the keys now, so
+    // a big swing throws the paw clean across the desk.
     const flail = Math.max(0, Math.min(1, state.scruffAmount));
-    const flailDeg = flail * (12 + 10 * Math.sin(this.tailPhase * 3));
-    const flailY = -flail * tf.boxSize * 0.025;
+    const flailDeg = flail * (6 + 5 * Math.sin(this.tailPhase * 3));
+    const flailY = -flail * tf.boxSize * 0.02;
 
     const lpRef = this.spec.layers.leftPaw;
-    if (mb > 0.25 && this.images.has('leftPawMouse')) {
-      // Tier 1: Author-drawn dedicated mouse-holding paw layer with bounded live mouse delta tracking
-      const mRef = this.spec.layers.leftPawMouse;
-      const baseDeg = mRef?.restDeg ?? 0;
-      const clickDeg = mRef?.tapDeg ?? baseDeg - 5;
-      const deg = baseDeg + (clickDeg - baseDeg) * this.mousePress;
-      const followDx = clampNum(tf.mouseMoveDx * 0.55 + extraReachX, -tf.boxSize * 0.055, tf.boxSize * 0.055);
-      const followDy = clampNum(tf.mouseMoveDy * 0.55 + extraReachY, -tf.boxSize * 0.045, tf.boxSize * 0.045) + clickDrop;
-      this.drawLayer(ctx, 'leftPawMouse', tf.boxSize, deg, followDx, followDy);
+    if (mb > 0.5 && this.images.has('leftPawMouse')) {
+      // Baked grip pose. The art is pre-bent so the paw sits on the desk mouse
+      // once the body has leaned in, which means the shoulder never rotates and
+      // no gap can open at the joint. Only a hair of tracking is layered on top
+      // for when the pointer pulls the body further than the bake assumes.
+      const bakedAt = tf.boxSize * 0.0653;
+      const track = clampNum(tf.mouseDxTotal * (1 - tf.bodyShiftRatio) + bakedAt, -6, 6);
+      this.drawLayer(ctx, 'leftPawMouse', tf.boxSize, -this.mousePress * 4 - flailDeg,
+        (track + extraReachX) * mb, this.mousePress * tf.boxSize * 0.02 + flailY);
     } else if (mb > 0.01) {
-      // Tier 2: Shoulder-pinned rotation + tightly bounded micro-reach so leftPaw NEVER detaches from torso
+      // The paw reaches the desk mouse by sliding along the flank, not by
+      // rotating: this arm pivots at the shoulder, so any real angle swings the
+      // shoulder clean out of the torso and opens a gap. The split below keeps
+      // the whole cat leaning most of the way (bodyShiftRatio) and only slides
+      // the paw over the remainder, which the widened shoulder absorbs.
       const restDeg = lpRef?.restDeg ?? 0;
       const tapDeg = lpRef?.tapDeg ?? -16;
       const keyDeg = restDeg + (tapDeg - restDeg) * this.leftTap;
       const mouseTilt = showKb
-        ? clampNum(mouseCfg?.tiltDeg ?? 16, -45, 45)
+        ? clampNum(mouseCfg?.tiltDeg ?? 0, -45, 45)
         : clampNum(tf.mouseMoveDx * 0.35, -8, 8);
       const mouseDeg = restDeg + mouseTilt - this.mousePress * 5;
-      const deg = keyDeg * (1 - mb) + mouseDeg * mb;
 
       const rawPawX = showKb ? tf.mouseDxTotal * (1 - tf.bodyShiftRatio) + extraReachX : tf.mouseMoveDx * 0.45;
       const rawPawY = showKb ? tf.mouseDyTotal * 0.38 + extraReachY : tf.mouseMoveDy * 0.45;
-      const pawReachX = clampNum(rawPawX, -tf.boxSize * 0.055, tf.boxSize * 0.04);
-      const pawReachY = clampNum(rawPawY, -tf.boxSize * 0.035, tf.boxSize * 0.045) + clickDrop;
+      const pawReachX = clampNum(rawPawX, -tf.boxSize * 0.22, tf.boxSize * 0.10);
+      const pawReachY = clampNum(rawPawY, -tf.boxSize * 0.05, tf.boxSize * 0.10) + clickDrop;
+      const deg = keyDeg * (1 - mb) + mouseDeg * mb;
       const dx = safeLeftKeyOx * (1 - mb) + pawReachX * mb;
       const dy = this.leftTap * strikeDrop * (1 - mb) + pawReachY * mb + flailY;
       this.drawLayer(ctx, 'leftPaw', tf.boxSize, deg - flailDeg, dx, dy);

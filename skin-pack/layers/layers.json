@@ -15,16 +15,12 @@
       "py": 435.0
     },
     "leftPaw": {
-      "pivotX": 0.2275,
-      "pivotY": 0.5898,
-      "px": 116.5,
-      "py": 302.0
+      "pivotX": 0.20605,
+      "pivotY": 0.57227
     },
     "rightPaw": {
-      "pivotX": 0.7489,
-      "pivotY": 0.5898,
-      "px": 383.5,
-      "py": 302.0
+      "pivotX": 0.77441,
+      "pivotY": 0.57227
     }
   },
   "arm_shift_px": {

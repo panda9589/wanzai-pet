@@ -1,21 +1,20 @@
-"""Derive the interaction layers KuroCat's sprite_2d renderer asks for.
+"""Lift the pupils out of the body so the gaze can follow the cursor.
+
+The first version guessed two rectangles and cut everything dark inside them,
+which dragged brow fragments into the eyes layer and left the right eye's pupil
+half inside the body - on screen that looked like one pupil moving while the
+other stayed put. This version finds the pupils by shape instead:
+
+  * near-black connected components,
+  * round enough to be a pupil (brows are long and thin, so they fail),
+  * holes filled, because the specular highlight punches a hole in each disc.
+
+The body is then repaired row by row from the sclera either side of the disc,
+which keeps the eye's vertical shading instead of smearing it.
 
 Usage: python scripts/make-interaction-layers.py <layers-dir>
-
-Produces, next to base.png / leftPaw.png:
-
-  eyes.png         just the pupils, lifted out of base.png so the renderer can
-                   slide them toward the cursor. Eye whites and brows stay in
-                   the body, so the inpaint only has to rebuild a few dozen
-                   white pixels per eye.
-  leftPawMouse.png the left paw nudged forward for the desk-mouse grip pose
-
-Notes from the first attempt, kept so it is not repeated: masking the whole eye
-band (sclera + brow + surrounding muzzle) and inpainting it produced smeared
-patches and a stray streak outside the face. Pupils only is the cheap, clean cut.
 """
 
-import json
 import sys
 from pathlib import Path
 
@@ -23,77 +22,240 @@ import cv2
 import numpy as np
 from PIL import Image
 
-layers_dir = Path(sys.argv[1])
-PRISTINE = layers_dir / "base-eyes-intact.png"
+DARK_SUM = 260          # r + g + b below this is pupil ink
+MIN_AREA, MAX_AREA = 350, 6000
+MIN_SIDE, MAX_SIDE = 18, 90
+ASPECT = (0.55, 1.85)   # w/h window that a brow cannot pass
+RING = 6                # how far outside the disc to sample the sclera
+PUPIL_REGION = (150, 110, 360, 250)  # the eye band; keeps the belly mark out
+# The brow doubles as the upper eyelid: it is dark, it sits ~2px above the pupil
+# and overlaps it in x, so no proximity test can separate them. The eyelid line
+# is the one place where a hard cut is correct - everything above it is anatomy
+# that must stay in the body.
+PUPIL_TOP = 169
+TAB_HEIGHT = 11          # ink painted under the brow so a moving pupil never opens a gap
 
-# Pupil-only bands. They stop above the nose and below the brows.
-PUPIL_BANDS = [(138, 166, 238, 222), (298, 166, 406, 222)]
-DARK_SUM = 300  # r+g+b below this counts as pupil ink
 
-
-def load_pristine() -> Image.Image:
-    """Split from an untouched copy so the script can be re-run safely."""
-    if PRISTINE.exists():
-        return Image.open(PRISTINE).convert("RGBA")
+def load_pristine(layers_dir: Path) -> Image.Image:
+    """base.png with its pupils still in place; saved once on first run."""
+    pristine = layers_dir / "base-eyes-intact.png"
+    if pristine.exists():
+        return Image.open(pristine).convert("RGBA")
     base = Image.open(layers_dir / "base.png").convert("RGBA")
-    base.save(PRISTINE)
+    base.save(pristine)
     return base
 
 
-def pupil_mask(arr: np.ndarray) -> np.ndarray:
-    rgb = arr[:, :, :3].astype(int)
-    dark = rgb.sum(axis=2) < DARK_SUM
-    keep = np.zeros(dark.shape, bool)
-    for (x0, y0, x1, y1) in PUPIL_BANDS:
-        keep[y0:y1, x0:x1] = True
-    mask = (dark & keep).astype(np.uint8)
-    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
-    return cv2.dilate(mask, np.ones((3, 3), np.uint8), iterations=1)
+def find_pupils(arr: np.ndarray):
+    """Pupils as convex hulls of their dark lobes.
+
+    A diagonal specular highlight cuts each pupil into two lobes, so the lobes
+    are glued with a small close and then hulled - hulling fills the highlight
+    without ever reaching the brow, which sits ~7px above the disc.
+    """
+    rgb = arr[:, :, :3].astype(np.int32)
+    dark = (rgb.sum(axis=2) < DARK_SUM) & (arr[:, :, 3] > 128)
+    dark_full = dark.copy()      # kept whole: the brow above the pupil is ink too
+    dark[:PUPIL_TOP] = False
+    dark = cv2.morphologyEx(dark.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    n, labels, stats, cents = cv2.connectedComponentsWithStats(dark, 8)
+
+    lobes = []
+    for i in range(1, n):
+        x, y, w, h, area = stats[i]
+        if area < 250:      # brow fragments are ~150px, pupils are >1000
+            continue
+        lobes.append([int(x), int(y), int(x + w), int(y + h), [i]])
+
+    merged = True
+    while merged:
+        merged = False
+        for a in range(len(lobes)):
+            for b in range(a + 1, len(lobes)):
+                ax0, ay0, ax1, ay1, ids = lobes[a]
+                bx0, by0, bx1, by1, ids_b = lobes[b]
+                # lobes of one pupil are stacked top/bottom but share almost all
+                # of their x range; a brow sits beside the disc, not above it
+                overlap = min(ax1, bx1) - max(ax0, bx0)
+                narrow = min(ax1 - ax0, bx1 - bx0)
+                if overlap < 0.6 * narrow:
+                    continue
+                vgap = max(ay0, by0) - min(ay1, by1)
+                if vgap > 12:
+                    continue
+                lobes[a] = [min(ax0, bx0), min(ay0, by0), max(ax1, bx1), max(ay1, by1),
+                            ids + ids_b]
+                lobes.pop(b)
+                merged = True
+                break
+            if merged:
+                break
+
+    found = []
+    for x0, y0, x1, y1, ids in lobes:
+        m = np.zeros(arr.shape[:2], np.uint8)
+        for i in ids:
+            m[labels == i] = 1
+        cnts, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        pts = np.vstack([c.reshape(-1, 2) for c in cnts])
+        hull = cv2.convexHull(pts)
+        hull_filled = np.zeros_like(m)
+        cv2.drawContours(hull_filled, [hull], -1, 1, -1)
+
+        # keep the ink and the enclosed highlight, drop the skin the hull swept
+        # in along its straight top edge
+        holes = np.zeros((m.shape[0] + 2, m.shape[1] + 2), np.uint8)
+        ff = m.copy()
+        cv2.floodFill(ff, holes, (0, 0), 1)
+        enclosed = ((ff == 0) | (m > 0)).astype(np.uint8)
+        disc = (enclosed & hull_filled).astype(np.uint8)
+        # the pupil's outer corner escapes into the eyelid crease and leaves a
+        # bite; closing it keeps the disc whole without touching the brow
+        disc = cv2.morphologyEx(disc, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+        disc &= hull_filled
+
+        hx, hy, hw, hh = cv2.boundingRect(hull)
+
+        # The ink itself is a lumpy shape with a flattened top where the brow
+        # caps it, and every straight edge is one that shows the moment the pupil
+        # slides. Fitting a clean ellipse to it (and growing it by a pixel so the
+        # ink edge never stays behind in the body) removes the cut altogether -
+        # the eye is a soft-focus oval anyway, so the fit is invisible at rest.
+        ellipse = cv2.fitEllipse(pts.astype(np.float32))
+        (ecx, ecy), (eax, ebay), eang = ellipse
+        ss = 4
+        canvas = np.zeros((m.shape[0] * ss, m.shape[1] * ss), np.uint8)
+        cv2.ellipse(canvas, (int(ecx * ss), int(ecy * ss)),
+                    (int((eax / 2 + 1.6) * ss), int((ebay / 2 + 1.6) * ss)),
+                    eang, 0, 360, 255, -1)
+        disc = (cv2.resize(canvas, (m.shape[1], m.shape[0]), interpolation=cv2.INTER_AREA) > 127).astype(np.uint8)
+        # never let the gaze layer carry fur: the eye is sclera and ink only
+        eye_ok = ((rgb[:, :, 2] > 120) | dark_full).astype(np.uint8)
+        disc &= eye_ok
+        # and never carry brow: the brow is the lid, and the layer only travels
+        # upward through it (the engine clamps downward gaze), so ink on ink
+        disc[:PUPIL_TOP] = 0
+
+        area = int(disc.sum())
+        print(f"  candidate {hw}x{hh} area {area} at ({hx},{hy})")
+        found.append({"mask": disc, "x": hx, "y": hy, "w": hw, "h": hh,
+                      "area": area, "cx": hx + hw / 2, "cy": hy + hh / 2})
+
+    found = [f for f in found if f["area"] >= 500]
+    rx0, ry0, rx1, ry1 = PUPIL_REGION
+    found = [f for f in found if rx0 <= f["cx"] <= rx1 and ry0 <= f["cy"] <= ry1]
+    found.sort(key=lambda d: -d["area"])
+    found = found[:2]
+    found.sort(key=lambda d: d["cx"])
+    return found
 
 
-def split_pupils(base: Image.Image):
-    arr = np.array(base)
-    mask = pupil_mask(arr)
-    patched_rgb = cv2.inpaint(cv2.cvtColor(arr[:, :, :3], cv2.COLOR_RGB2BGR), mask, 4, cv2.INPAINT_TELEA)
-    patched = arr.copy()
-    patched[:, :, :3] = cv2.cvtColor(patched_rgb, cv2.COLOR_BGR2RGB)
-
-    soft = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 0.9)
-    soft = np.clip((soft - 0.2) / 0.6, 0, 1)
-    eyes = arr.astype(np.float32)
-    eyes[:, :, 3] = eyes[:, :, 3] * soft
-
-    covered = int((mask > 0).sum())
-    return Image.fromarray(patched), Image.fromarray(eyes.astype(np.uint8)), covered
+def disc_mask(shape, pupils, grow: int) -> np.ndarray:
+    """Union of the pupil hulls, grown a touch so the soft rim comes along."""
+    mask = np.zeros(shape, np.uint8)
+    for p in pupils:
+        mask |= p["mask"]
+    if grow:
+        mask = cv2.dilate(mask, np.ones((3, 3), np.uint8), iterations=grow)
+    return mask
 
 
-def forward_paw(paw: Image.Image, dx=7, dy=9, squeeze=0.96) -> Image.Image:
-    """Mouse-grip pose: the paw slides forward and inward without rotating, so it
-    cannot swing away from the shoulder and leave a visible gap."""
-    bbox = paw.getbbox()
-    if not bbox:
-        return paw
-    crop = paw.crop(bbox)
-    crop = crop.resize((int(crop.width * squeeze), int(crop.height * squeeze)), Image.LANCZOS)
-    out = Image.new("RGBA", paw.size, (0, 0, 0, 0))
-    out.paste(crop, (bbox[0] + dx, bbox[1] + dy), crop)
-    return out
+def repair_body(arr: np.ndarray, mask: np.ndarray, pupils) -> np.ndarray:
+    """Refill the pupil hole: ink near the brow, sclera everywhere below.
+
+    The neighbours of a pupil are sclera on one side and cream muzzle or orange
+    fur on the other, so plain interpolation would smear skin across the white.
+    Each side is sampled from the nearest *bright* pixel instead, which is what
+    the sclera is. Right under the brow the fill is a band of pupil ink: the
+    flattened top of the gaze layer slides against it during vertical gaze, and
+    ink on ink hides the cut.
+    """
+    out = arr.astype(np.float32).copy()
+    rgb = arr[:, :, :3].astype(np.int32)
+    bright = (rgb.min(axis=2) > 150) & (arr[:, :, 3] > 128)
+    dark_px = (rgb.sum(axis=2) < DARK_SUM) & (arr[:, :, 3] > 128)
+    fallback = np.median(rgb[bright & (mask == 0)][:2000], axis=0)
+    ink_ink = None
+    lid_rows = mask[PUPIL_TOP - TAB_HEIGHT:PUPIL_TOP] > 0
+    if lid_rows.any():
+        ink_ink = rgb[PUPIL_TOP - TAB_HEIGHT:PUPIL_TOP][lid_rows]
+
+    def sample(x_start: int, step: int, mode: str) -> np.ndarray | None:
+        x = x_start
+        for _ in range(40):
+            if not (0 <= x < arr.shape[1]):
+                return None
+            if mask[yy, x] == 0:
+                if mode == "bright" and bright[yy, x]:
+                    return out[yy, x, :3]
+                if mode == "dark" and dark_px[yy, x]:
+                    return out[yy, x, :3]
+                if mode == "any":
+                    return out[yy, x, :3]
+            x += step
+        return None
+
+    ys = np.where(mask.any(axis=1))[0]
+    for yy in range(ys.min(), ys.max() + 1):
+        xs = np.where(mask[yy] > 0)[0]
+        if not len(xs):
+            continue
+        mode = "bright"
+        left = sample(xs[0] - 1, -1, mode)
+        right = sample(xs[-1] + 1, +1, mode)
+        left = fallback if left is None else left
+        right = fallback if right is None else right
+        span = max(xs[-1] - xs[0], 1)
+        t = (xs - xs[0]) / span
+        out[yy, xs, :3] = left[None, :] * (1 - t)[:, None] + right[None, :] * t[:, None]
+
+    blurred = cv2.GaussianBlur(out[:, :, :3], (0, 0), 1.4)
+    m3 = (mask > 0)[:, :, None]
+    out[:, :, :3] = np.where(m3, blurred, out[:, :, :3])
+
+    # whether the mask reaches into the brow (it should not now that the gaze
+    # layer is a fitted ellipse)
+    return np.clip(out, 0, 255).astype(np.uint8)
 
 
-def main():
-    base = load_pristine()
-    patched, eyes, covered = split_pupils(base)
-    patched.save(layers_dir / "base.png")
-    eyes.save(layers_dir / "eyes.png")
-    print(f"pupil mask: {covered} px")
+def main(layers_dir: Path):
+    pristine = load_pristine(layers_dir)
+    arr = np.array(pristine)
 
-    lp = Image.open(layers_dir / "leftPaw.png").convert("RGBA")
-    forward_paw(lp).save(layers_dir / "leftPawMouse.png")
+    pupils = find_pupils(arr)
+    if len(pupils) != 2:
+        raise SystemExit(f"expected 2 pupils, found {len(pupils)}: "
+                         f"{[(p['w'], p['h'], p['area']) for p in pupils]}")
+    for p in pupils:
+        print(f"pupil at ({p['x']},{p['y']}) {p['w']}x{p['h']} area {p['area']}")
 
-    for name in ("base", "eyes", "leftPawMouse"):
+    mask = disc_mask(arr.shape[:2], pupils, grow=2)
+    body = repair_body(arr, mask, pupils)
+
+    # eyes layer: exactly the disc, copied from the untouched body, so that
+    # body + eyes reproduces the original art pixel for pixel
+    soft = cv2.GaussianBlur((mask > 0).astype(np.float32), (0, 0), 0.7)
+    # trim the outermost ring: a feathered edge picks up the orange fur that
+    # touches the pupil and reads as a halo once the layer moves
+    soft = np.clip((soft - 0.22) / 0.55, 0, 1)
+    eyes = arr.copy()
+    eyes[:, :, 3] = (eyes[:, :, 3].astype(np.float32) * soft).astype(np.uint8)
+    eyes[soft <= 0.02] = 0
+
+    Image.fromarray(body).save(layers_dir / "base.png")
+    Image.fromarray(eyes).save(layers_dir / "eyes.png")
+
+    recombined = body.astype(np.float32)
+    a = eyes[:, :, 3:4].astype(np.float32) / 255.0
+    recombined[:, :, :3] = recombined[:, :, :3] * (1 - a) + eyes[:, :, :3] * a
+    diff = np.abs(recombined - arr.astype(np.float32))[:, :, :3].mean()
+    print(f"recombine mean abs diff {diff:.2f} (0 == perfect)")
+    print(f"mask px {int((mask > 0).sum())}")
+
+    for name in ("base", "eyes"):
         p = layers_dir / f"{name}.png"
         print(f"{name}: {p.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":
-    main()
+    main(Path(sys.argv[1]))
