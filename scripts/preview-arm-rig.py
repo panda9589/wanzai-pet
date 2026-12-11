@@ -82,9 +82,10 @@ def main():
 
     variants = [
         ("rest", 0, 0, 0, 0),
-        ("tap 6", -6, 6, 4, 4),
-        ("tap 10", -10, 10, 7, 7),
-        ("press", 0, 0, 9, 0),
+        ("tap -9", -9, 9, 4, 4),
+        ("press", 0, 0, 14, 0),
+        ("boop", -7, 7, -9, -9),
+        ("pet", 2, -2, 1.6, 1.6),
     ]
     tiles = [frame(base, [(left, pl, dl, yl), (right, pr, dr, yr)], 0, 0)
              for _, dl, dr, yl, yr in variants]

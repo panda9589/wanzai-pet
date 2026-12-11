@@ -321,6 +321,13 @@ export class PlazaSprite2DRenderer {
       this.drawLayer(ctx, 'pout', tf.boxSize);
     } else if (state.petEnergy > 0.25 && this.images.has('happy')) {
       this.drawLayer(ctx, 'happy', tf.boxSize);
+    } else if (this.mousePress > 0.35 && this.images.has('happy')) {
+      // Clicked the desk mouse: a pleased squint while the paw holds it down.
+      this.drawLayer(ctx, 'happy', tf.boxSize);
+    } else if (state.squash > 0.5 && this.images.has('pout')) {
+      // Being typed over for a while: the brows come down. This is the grumpy
+      // face he wears while the keyboard rattles under him.
+      this.drawLayer(ctx, 'pout', tf.boxSize);
     } else if (state.blinkProgress > 0.45 && this.images.has('blink')) {
       this.drawLayer(ctx, 'blink', tf.boxSize);
     }
@@ -354,6 +361,12 @@ export class PlazaSprite2DRenderer {
     const flail = Math.max(0, Math.min(1, state.scruffAmount));
     const flailDeg = flail * (6 + 5 * Math.sin(this.tailPhase * 3));
     const flailY = -flail * tf.boxSize * 0.02;
+    // Boop: both paws jump up and outward for a beat, like he flinched.
+    const boopPawY = -Math.min(1, state.boopAmount) * tf.boxSize * 0.035;
+    const boopPawDeg = Math.min(1, state.boopAmount) * 7;
+    // Petting: the paws sway with the purr instead of hanging dead still.
+    const petSway = Math.min(1, state.petEnergy) * Math.sin(this.tailPhase * 1.6) * 3.2;
+    const petSwayY = Math.min(1, state.petEnergy) * Math.cos(this.tailPhase * 2.7) * tf.boxSize * 0.006;
 
     const lpRef = this.spec.layers.leftPaw;
     if (mb > 0.5 && this.images.has('leftPawMouse')) {
@@ -384,16 +397,19 @@ export class PlazaSprite2DRenderer {
       const pawReachX = clampNum(rawPawX, -tf.boxSize * 0.22, tf.boxSize * 0.10);
       const pawReachY = clampNum(rawPawY, -tf.boxSize * 0.05, tf.boxSize * 0.10) + clickDrop;
       const deg = keyDeg * (1 - mb) + mouseDeg * mb;
-      const dx = safeLeftKeyOx * (1 - mb) + pawReachX * mb;
-      const dy = this.leftTap * strikeDrop * (1 - mb) + pawReachY * mb + flailY;
-      this.drawLayer(ctx, 'leftPaw', tf.boxSize, deg - flailDeg, dx, dy);
+      const dx = safeLeftKeyOx * (1 - mb) + pawReachX * mb + petSway;
+      const dy = this.leftTap * strikeDrop * (1 - mb) + pawReachY * mb + flailY
+        + boopPawY + petSwayY;
+      this.drawLayer(ctx, 'leftPaw', tf.boxSize, deg - flailDeg - boopPawDeg + petSway * 0.6, dx, dy);
     } else if (this.leftTap > 0.35 && this.images.has('leftPawDown')) {
       this.drawLayer(ctx, 'leftPawDown', tf.boxSize, 0, safeLeftKeyOx, this.leftTap * tf.boxSize * 0.02);
     } else {
       const restDeg = lpRef?.restDeg ?? 0;
       const tapDeg = lpRef?.tapDeg ?? -16;
       const deg = restDeg + (tapDeg - restDeg) * this.leftTap;
-      this.drawLayer(ctx, 'leftPaw', tf.boxSize, deg - flailDeg, safeLeftKeyOx, this.leftTap * strikeDrop + flailY);
+      this.drawLayer(ctx, 'leftPaw', tf.boxSize, deg - flailDeg - boopPawDeg + petSway * 0.6,
+        safeLeftKeyOx + petSway,
+        this.leftTap * strikeDrop + flailY + boopPawY + petSwayY);
     }
 
     const rpRef = this.spec.layers.rightPaw;
@@ -407,9 +423,10 @@ export class PlazaSprite2DRenderer {
       const thinkDx = -tf.boxSize * 0.032 * ta;
       const thinkDy = (-tf.boxSize * 0.075 + Math.sin(tf.thinkPhase * 2.0) * 1.6) * ta;
       const deg = baseDeg - 22 * ta;
-      const dx = safeRightKeyOx * (1 - ta) + thinkDx;
-      const dy = this.rightTap * strikeDrop * (1 - ta) + thinkDy + flailY;
-      this.drawLayer(ctx, 'rightPaw', tf.boxSize, deg + flailDeg, dx, dy);
+      const dx = safeRightKeyOx * (1 - ta) + thinkDx - petSway;
+      const dy = this.rightTap * strikeDrop * (1 - ta) + thinkDy + flailY
+        + boopPawY + petSwayY;
+      this.drawLayer(ctx, 'rightPaw', tf.boxSize, deg + flailDeg + boopPawDeg - petSway * 0.6, dx, dy);
     }
 
     ctx.restore();
