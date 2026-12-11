@@ -26,3 +26,4 @@ android/app/src/main/assets/web/
 skin-pack/*.base64.txt
 refs/
 skin-pack/layers/base-eyes-intact.png
+.gh-token.tmp

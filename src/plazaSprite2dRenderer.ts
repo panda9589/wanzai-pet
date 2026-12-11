@@ -347,6 +347,10 @@ export class PlazaSprite2DRenderer {
     const extraReachX = clampNum(mouseCfg?.reachX ?? 0, -0.35, 0.35) * tf.boxSize * 0.35;
     const extraReachY = clampNum(mouseCfg?.reachY ?? 0, -0.25, 0.25) * tf.boxSize * 0.35;
     const clickDrop = this.mousePress * tf.boxSize * 0.024;
+    // Hanging by the scruff: both arms flail out of sync with the tail swing.
+    const flail = Math.max(0, Math.min(1, state.scruffAmount));
+    const flailDeg = flail * (12 + 10 * Math.sin(this.tailPhase * 3));
+    const flailY = -flail * tf.boxSize * 0.025;
 
     const lpRef = this.spec.layers.leftPaw;
     if (mb > 0.25 && this.images.has('leftPawMouse')) {
@@ -374,15 +378,15 @@ export class PlazaSprite2DRenderer {
       const pawReachX = clampNum(rawPawX, -tf.boxSize * 0.055, tf.boxSize * 0.04);
       const pawReachY = clampNum(rawPawY, -tf.boxSize * 0.035, tf.boxSize * 0.045) + clickDrop;
       const dx = safeLeftKeyOx * (1 - mb) + pawReachX * mb;
-      const dy = this.leftTap * strikeDrop * (1 - mb) + pawReachY * mb;
-      this.drawLayer(ctx, 'leftPaw', tf.boxSize, deg, dx, dy);
+      const dy = this.leftTap * strikeDrop * (1 - mb) + pawReachY * mb + flailY;
+      this.drawLayer(ctx, 'leftPaw', tf.boxSize, deg - flailDeg, dx, dy);
     } else if (this.leftTap > 0.35 && this.images.has('leftPawDown')) {
       this.drawLayer(ctx, 'leftPawDown', tf.boxSize, 0, safeLeftKeyOx, this.leftTap * tf.boxSize * 0.02);
     } else {
       const restDeg = lpRef?.restDeg ?? 0;
       const tapDeg = lpRef?.tapDeg ?? -16;
       const deg = restDeg + (tapDeg - restDeg) * this.leftTap;
-      this.drawLayer(ctx, 'leftPaw', tf.boxSize, deg, safeLeftKeyOx, this.leftTap * strikeDrop);
+      this.drawLayer(ctx, 'leftPaw', tf.boxSize, deg - flailDeg, safeLeftKeyOx, this.leftTap * strikeDrop + flailY);
     }
 
     const rpRef = this.spec.layers.rightPaw;
@@ -397,8 +401,8 @@ export class PlazaSprite2DRenderer {
       const thinkDy = (-tf.boxSize * 0.075 + Math.sin(tf.thinkPhase * 2.0) * 1.6) * ta;
       const deg = baseDeg - 22 * ta;
       const dx = safeRightKeyOx * (1 - ta) + thinkDx;
-      const dy = this.rightTap * strikeDrop * (1 - ta) + thinkDy;
-      this.drawLayer(ctx, 'rightPaw', tf.boxSize, deg, dx, dy);
+      const dy = this.rightTap * strikeDrop * (1 - ta) + thinkDy + flailY;
+      this.drawLayer(ctx, 'rightPaw', tf.boxSize, deg + flailDeg, dx, dy);
     }
 
     ctx.restore();
