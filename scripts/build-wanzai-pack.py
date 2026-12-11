@@ -55,6 +55,34 @@ for key in ("blink", "happy", "sleep", "privacy"):
     if png.exists():
         layers[key] = {"assetId": f"wanzai-{key}", "dataUrl": data_url(png), "scale": SCALE, "x": 0, "y": 0}
 
+# gaze layer: the renderer slides it by lookX/lookY * boxSize * 0.02
+if (layers_dir / "eyes.png").exists():
+    layers["eyes"] = {
+        "assetId": "wanzai-eyes",
+        "dataUrl": data_url(layers_dir / "eyes.png"),
+        "scale": SCALE,
+        "x": 0,
+        "y": 0,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+    }
+
+# dedicated mouse-grip pose: the pose is baked into the PNG, so it only needs a
+# tiny rotation on click to feel alive
+if (layers_dir / "leftPawMouse.png").exists():
+    pv = pivots.get("leftPaw", {})
+    layers["leftPawMouse"] = {
+        "assetId": "wanzai-leftPawMouse",
+        "dataUrl": data_url(layers_dir / "leftPawMouse.png"),
+        "scale": SCALE,
+        "x": 0,
+        "y": 0,
+        "pivotX": pv.get("pivotX", 0.5),
+        "pivotY": pv.get("pivotY", 0.5),
+        "restDeg": 0,
+        "tapDeg": -5,
+    }
+
 pkg = {
     "schemaVersion": 1,
     "kind": "kurocat_skin_package",

@@ -25,3 +25,4 @@ android/app/src/main/assets/web/
 # generated skin pack intermediates
 skin-pack/*.base64.txt
 refs/
+skin-pack/layers/base-eyes-intact.png
